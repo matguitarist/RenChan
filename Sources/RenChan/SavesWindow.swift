@@ -128,7 +128,16 @@ extension AppModel {
     func readPersistent(of game: Game, modded: Bool) async throws -> PersistentInfo {
         let report = try await runSaveTool(game, modded: modded) { SaveTool.persistentDumpArguments(output: $0) }
         return PersistentInfo(variables: report.variables ?? [], images: report.images ?? 0,
-                              labels: report.labels ?? 0, seenLabels: report.seenLabels ?? 0)
+                              labels: report.labels ?? 0, seenLabels: report.seenLabels ?? 0, lists: report.lists ?? [])
+    }
+
+    /// Adds every name the game's own code unlocks (scenes, galleries, characters) to its unlock lists.
+    /// Returns how many names were added.
+    func fillUnlockLists(of game: Game, modded: Bool) async throws -> Int {
+        backUpBeforeEditing(game, modded: modded)
+        let report = try await runSaveTool(game, modded: modded) { SaveTool.fillListsArguments(output: $0) }
+        log.post(.info, "Added \(report.unlocked ?? 0) names to \(game.title)'s unlock lists", source: "Saves")
+        return report.unlocked ?? 0
     }
 
     /// Marks every scene (label) as seen, which unlocks Ren'Py replays. Returns how many were new.
@@ -164,12 +173,13 @@ extension AppModel {
     }
 }
 
-/// What the persistent page shows: the values, and the images and scenes the game defines.
+/// What the persistent page shows: the values, the images and scenes the game defines, and its own unlock lists.
 struct PersistentInfo {
     var variables: [SaveVariable]
     var images: Int
     var labels: Int
     var seenLabels: Int
+    var lists: [UnlockList] = []
 }
 
 struct SaveToolError: LocalizedError {

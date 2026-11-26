@@ -221,6 +221,16 @@
         }
       }
     },
+    "%lld to add": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld à ajouter"
+          }
+        }
+      }
+    },
     "1 Save": {
       "localizations": {
         "fr": {
@@ -361,12 +371,52 @@
         }
       }
     },
+    "Add %lld names to the game’s unlock lists?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter %lld noms aux listes de déblocage du jeu ?"
+          }
+        }
+      }
+    },
     "Add 1 Game": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter 1 jeu"
+          }
+        }
+      }
+    },
+    "Add 1 name to the game’s unlock lists?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter 1 nom aux listes de déblocage du jeu ?"
+          }
+        }
+      }
+    },
+    "Add All": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout ajouter"
+          }
+        }
+      }
+    },
+    "Add All…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout ajouter…"
           }
         }
       }
@@ -531,6 +581,16 @@
         }
       }
     },
+    "Add every scene, gallery and character the game’s own code unlocks as you play to its unlock lists: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter à ses listes de déblocage chaque scène, galerie et personnage que le code du jeu débloque au fil de la partie : %@"
+          }
+        }
+      }
+    },
     "Add from Library": {
       "localizations": {
         "fr": {
@@ -561,6 +621,26 @@
         }
       }
     },
+    "Added %lld names to the unlock lists. The saves were backed up first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld noms ajoutés aux listes de déblocage. Les sauvegardes ont d’abord été copiées."
+          }
+        }
+      }
+    },
+    "Added 1 name to the unlock lists. The saves were backed up first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 nom ajouté aux listes de déblocage. Les sauvegardes ont d’abord été copiées."
+          }
+        }
+      }
+    },
     "All Pictures": {
       "localizations": {
         "fr": {
@@ -577,6 +657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toutes les versions"
+          }
+        }
+      }
+    },
+    "All added": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est ajouté"
           }
         }
       }
@@ -1731,6 +1821,16 @@
         }
       }
     },
+    "Game’s Walkthrough": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soluce du jeu"
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "fr": {
@@ -1857,6 +1957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Son temps de jeu, son statut, sa note, ses étiquettes, ses notes, sa couverture et les copies de ses sauvegardes sont conservés. RenChan fait une nouvelle copie de travail ; les fichiers de l’ancienne version restent où ils sont."
+          }
+        }
+      }
+    },
+    "Keep on the walkthrough the game has built in, such as Desirium’s hints beside choices, in every save, from the next launch. Games without one aren’t changed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder activée la soluce intégrée au jeu, comme les indices de Desirium à côté des choix, dans chaque sauvegarde, dès le prochain lancement. Les jeux qui n’en ont pas ne changent pas."
           }
         }
       }
@@ -2607,6 +2717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas noté"
+          }
+        }
+      }
+    },
+    "Not set by the game yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore défini par le jeu"
           }
         }
       }
@@ -4391,6 +4511,16 @@
         }
       }
     },
+    "These are the scenes, galleries and characters the game’s own code unlocks as you play. RenChan backs up the saves first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce sont les scènes, galeries et personnages que le code du jeu débloque au fil de la partie. RenChan copie d’abord les sauvegardes."
+          }
+        }
+      }
+    },
     "This file isn't a zip, only %@ of text: often a download link that expired. Download the game again.": {
       "localizations": {
         "fr": {
@@ -4667,6 +4797,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tout débloquer…"
+          }
+        }
+      }
+    },
+    "Unlock Lists": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listes de déblocage"
           }
         }
       }

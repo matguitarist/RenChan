@@ -564,6 +564,66 @@ struct Live {
         #expect((try? String(contentsOf: report, encoding: .utf8)) == "3 True True False True True True", "\(log.suffix(2000))")
     }
 
+    /// S-040, S-022: a game's own unlocks are found in its code (a gallery switch never set, names its functions
+    /// add to persistent lists), set and filled, and the game's walkthrough switch is kept on.
+    @Test(arguments: [RuntimeCatalog.python2, RuntimeCatalog.python3])
+    func theGamesOwnUnlocksAreFoundAndFilled(version: String) async throws {
+        if Self.store.runtime(version) == nil {
+            try await RuntimeDownload.install(version, into: Self.store) { _, _ in }
+        }
+        let runtime = try #require(Self.store.runtime(version))
+        let root = Fixture.folder()
+        let home = root.appending(path: "home")
+        let report = root.appending(path: "unlocks.txt")
+        let marker = root.appending(path: "check")
+        let copy = Fixture.game(at: root.appending(path: "Game"), files: ["game/script.rpy": """
+            define config.save_directory = "renchan-unlocks-test"
+            default persistent.unlocked_galleries = set()
+            default persistent.unlocked_girls = []
+            default walkthrough = False
+            init python:
+                def unlock_gallery(gallery_id):
+                    persistent.unlocked_galleries.add(gallery_id)
+                def scene_end(replay_id):
+                    unlock_gallery(replay_id)
+                def meet(name):
+                    if name not in persistent.unlocked_girls:
+                        persistent.unlocked_girls.append(name)
+            label pool:
+                $ persistent.gallery_pool = True
+                $ unlock_gallery("pool")
+                $ meet("Ana")
+                return
+            label start:
+                if renpy.os.path.exists("\(marker.path)"):
+                    $ open("\(report.path)", "w").write("%s %s %s %s" % (persistent.gallery_pool, ",".join(sorted(persistent.unlocked_galleries)), ",".join(persistent.unlocked_girls), walkthrough))
+                    $ renpy.quit()
+                $ scene_end("beach")
+                $ renpy.quit()
+            """])
+        var log = try await Self.runGame(runtime, copy: copy, home: home)
+        try SaveTool.install(copy: copy)
+        let out = root.appending(path: "out.json")
+        log = try await Self.runGame(runtime, copy: copy, home: home, arguments: SaveTool.persistentDumpArguments(output: out))
+        let dump = try SaveTool.readReport(out)
+        let pool = dump.variables?.first { $0.name == "gallery_pool" }
+        #expect(pool?.unset == true && pool?.kind == .bool && pool?.value == "false" && pool?.isUnlockFlag == true, "\(String(describing: dump)) \(log.suffix(1500))")
+        #expect(dump.lists == [UnlockList(name: "unlocked_galleries", count: 1, missing: 1), UnlockList(name: "unlocked_girls", count: 0, missing: 1)],
+                "\(String(describing: dump.lists))")
+        let changes = root.appending(path: "changes.json")
+        try SaveTool.writeChanges(["gallery_pool": true, "gallery_nowhere": true], to: changes)
+        log = try await Self.runGame(runtime, copy: copy, home: home, arguments: SaveTool.persistentSetArguments(changes: changes, output: out))
+        let set = try SaveTool.readReport(out)
+        #expect(set.changed == ["gallery_pool"] && set.refused == ["gallery_nowhere"], "\(String(describing: set)) \(log.suffix(1500))")
+        log = try await Self.runGame(runtime, copy: copy, home: home, arguments: SaveTool.fillListsArguments(output: out))
+        let fill = try SaveTool.readReport(out)
+        #expect(fill.unlocked == 2 && fill.error == nil, "\(String(describing: fill)) \(log.suffix(1500))")
+        try DevToolsLoader.install(DevTools(walkthrough: true), copy: copy)
+        try "".write(to: marker, atomically: true, encoding: .utf8)
+        log = try await Self.runGame(runtime, copy: copy, home: home)
+        #expect((try? String(contentsOf: report, encoding: .utf8)) == "True beach,pool Ana True", "\(log.suffix(2000))")
+    }
+
     @Test func playsARealGameFromAClone() async throws {
         let game = ProcessInfo.processInfo.environment["RENCHAN_LIVE_GAME"].map { URL(fileURLWithPath: $0) }
         let base = try #require(game, "set RENCHAN_LIVE_GAME to a game's base folder")

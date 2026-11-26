@@ -12,6 +12,14 @@ import Testing
     #expect(try String(contentsOf: file, encoding: .utf8).contains("config.fast_skipping = True"))
     try DevToolsLoader.install(DevTools(), copy: copy)
     #expect(!FileManager.default.fileExists(atPath: file.path))
+    try DevToolsLoader.install(DevTools(walkthrough: true), copy: copy)
+    let walkthrough = try String(contentsOf: file, encoding: .utf8)
+    #expect(walkthrough.contains("after_default_callbacks") && !walkthrough.contains("config.console"))
+}
+
+@Test func aLibraryFromBeforeTheWalkthroughSwitchStillReads() throws {
+    let old = try JSONDecoder().decode(DevTools.self, from: Data(#"{"console":true,"fastSkip":false}"#.utf8))
+    #expect(old == DevTools(console: true))
 }
 
 @Test func theCompatibilityReportListsEachGamesLastRun() throws {

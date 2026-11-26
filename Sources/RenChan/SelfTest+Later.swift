@@ -296,8 +296,11 @@ extension SelfTest {
             var failure = ""
             do { read = try await model.readPersistent(of: game, modded: false) } catch { failure = error.localizedDescription }
             check("S-040 persistent values are read with the game's Ren'Py",
-                  read?.variables.map(\.name) == ["endings_seen", "gallery_lucy1", "lucy_img_201_unlocked", "renders[0].unlocked", "true_ending"] && read?.images == 42
+                  read?.variables.map(\.name) == ["endings_seen", "gallery_lucy1", "lucy_img_201_unlocked", "renders[0].unlocked", "true_ending", "gallery_mei2"] && read?.images == 42
                   && read?.labels == 120 && read?.seenLabels == 30, "\(String(describing: read)) \(failure)")
+            check("S-040 a gallery switch the game hasn't set yet is listed as off, with the game's unlock lists",
+                  read?.variables.last?.unset == true && read?.variables.last?.isUnlockFlag == true
+                  && read?.lists == [UnlockList(name: "unlocked_replays", count: 2, missing: 5)], "\(String(describing: read))")
             let editsBefore = model.backups(first.id).filter { $0.reason == .beforeEdit }.count
             let unlocked = try? await model.unlockImages(of: game, modded: false)
             check("S-040 Unlock All Images backs up the saves, then marks the images as seen",
@@ -305,6 +308,10 @@ extension SelfTest {
                   && FileManager.default.fileExists(atPath: Store.workingCopy(first.id).appending(path: "renchan_unlocked").path))
             let replays = try? await model.unlockReplays(of: game, modded: false)
             check("S-040 Mark All Seen marks every scene as seen", replays == 90)
+            let editsBeforeFill = model.backups(first.id).filter { $0.reason == .beforeEdit }.count
+            let filled = try? await model.fillUnlockLists(of: game, modded: false)
+            check("S-040 Add All backs up the saves, then fills the game's unlock lists",
+                  filled == 5 && model.backups(first.id).filter { $0.reason == .beforeEdit }.count == editsBeforeFill + 1)
             _ = try? await model.writePersistent(["true_ending": true], of: game, modded: false)
             let sent = (try? String(contentsOf: Store.workingCopy(first.id).appending(path: "renchan_last_changes.json"), encoding: .utf8)) ?? ""
             check("S-040 a persistent change is sent to Ren'Py", sent == #"{"true_ending":true}"#, sent)

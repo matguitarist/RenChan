@@ -10,12 +10,16 @@ public struct SaveVariable: Codable, Hashable, Sendable, Identifiable {
     public var value: String
     /// For a value inside a list or dictionary, the name of the item it belongs to, such as "Hawaiian Dream".
     public var note: String?
+    /// A persistent value the game's code sets but hasn't yet, such as the switch for a gallery not reached:
+    /// the value shown is off or 0, and changing it sets it for the first time.
+    public var unset: Bool?
 
-    public init(name: String, kind: Kind, value: String, note: String? = nil) {
+    public init(name: String, kind: Kind, value: String, note: String? = nil, unset: Bool? = nil) {
         self.name = name
         self.kind = kind
         self.value = value
         self.note = note
+        self.unset = unset
     }
 
     public var editable: Bool { [.bool, .int, .float, .string].contains(kind) }
@@ -44,6 +48,23 @@ public struct SaveVariable: Codable, Hashable, Sendable, Identifiable {
     }
 }
 
+/// A list or set in the persistent data that the game adds names to as the player unlocks them, such as
+/// Desirium's unlocked_girls or Echoes of Allure's scene replays, with how many names its own code would add.
+public struct UnlockList: Codable, Hashable, Sendable, Identifiable {
+    public var id: String { name }
+    public var name: String
+    /// Names in the list now.
+    public var count: Int
+    /// Names the game's code adds to it that aren't in it yet.
+    public var missing: Int
+
+    public init(name: String, count: Int, missing: Int) {
+        self.name = name
+        self.count = count
+        self.missing = missing
+    }
+}
+
 /// RenChan's save tool: a Ren'Py command, renchan_saves, in RenChan's copy of the game (S-036).
 /// It runs the game's own Ren'Py without a window, so the save is read with the game's real classes and
 /// written back signed with this Mac's keys, like Ren'Py's own saves. Only plain values change.
@@ -65,6 +86,8 @@ public enum SaveTool {
     public static func unlockImagesArguments(output: URL) -> [String] { ["renchan_saves", "unlock", "-", output.path] }
     /// Lists every picture of the game and where its bytes are, for RenChan's gallery (S-042).
     public static func picturesArguments(output: URL) -> [String] { ["renchan_saves", "pictures", "-", output.path] }
+    /// Adds every name the game's own code unlocks to its unlock lists (S-040).
+    public static func fillListsArguments(output: URL) -> [String] { ["renchan_saves", "fill", "-", output.path] }
     /// Marks every label of the game as seen, which unlocks Ren'Py replays (S-040).
     public static func unlockReplaysArguments(output: URL) -> [String] { ["renchan_saves", "replays", "-", output.path] }
 
@@ -74,7 +97,7 @@ public enum SaveTool {
         public var refused: [String]?
         /// How many saves a change was written into.
         public var saves: Int?
-        /// Images newly marked as seen by unlock.
+        /// Images newly marked as seen by unlock, scenes by replays, names added by fill.
         public var unlocked: Int?
         /// Images the game defines, for unlock.
         public var images: Int?
@@ -83,6 +106,8 @@ public enum SaveTool {
         public var seenLabels: Int?
         /// Every picture of the game, for pictures.
         public var pictures: [GamePicture]?
+        /// The game's own unlock lists, for pdump.
+        public var lists: [UnlockList]?
         public var error: String?
     }
 
@@ -216,6 +241,228 @@ public enum SaveTool {
                 with io.open(args.files[0], "r", encoding="utf-8") as f:
                     return json.load(f)
 
+            UNLOCK_WORDS = ("unlock", "gallery", "seen", "ending", "achiev", "replay", "complete", "cleared")
+
+            def unlockish(name):
+                low = name.lower()
+                return not low.startswith("_seen") and any(w in low for w in UNLOCK_WORDS)
+
+            def script_code():
+                # The Python of every statement and screen, as text: blocks, $ lines, conditions and screen
+                # expressions, but not dialogue. Also each "default persistent.x = ..." with its code.
+                found, seen, defaults = set(), set(), {}
+                stack = list(renpy.game.script.namemap.values())
+                try:
+                    stack.extend(getattr(s, "ast", None) for s in renpy.display.screen.screens.values())
+                except Exception:
+                    pass
+                skip = ("Say", "TranslateSay", "Translate", "TranslateString", "TranslateBlock", "TranslateEarlyBlock")
+                visits = 0
+                while stack and visits < 3000000:
+                    o = stack.pop()
+                    if o is None or isinstance(o, (bool, float) + int_types):
+                        continue
+                    if isinstance(o, text_types):
+                        if "persistent" in o or "(" in o:
+                            found.add(o)
+                        continue
+                    if id(o) in seen:
+                        continue
+                    seen.add(id(o))
+                    visits += 1
+                    if isinstance(o, (list, tuple)):
+                        stack.extend(o)
+                        continue
+                    if isinstance(o, dict):
+                        stack.extend(o.values())
+                        continue
+                    cls = type(o)
+                    if not (getattr(cls, "__module__", "") or "").startswith("renpy.") or cls.__name__ in skip:
+                        continue
+                    if cls.__name__ == "PyCode":
+                        source = getattr(o, "source", None)
+                        if isinstance(source, text_types):
+                            found.add(source)
+                        continue
+                    if cls.__name__ == "Default" and getattr(o, "store", None) == "store.persistent":
+                        defaults[o.varname] = getattr(getattr(o, "code", None), "source", "") or ""
+                    # Ren'Py 8 keeps a statement's fields in compiled classes, which dir() lists.
+                    for n in dir(o):
+                        if n.startswith("__"):
+                            continue
+                        try:
+                            v = getattr(o, n)
+                        except Exception:
+                            continue
+                        if not callable(v) or isinstance(v, (list, tuple, dict)):
+                            stack.append(v)
+                return found, defaults
+
+            def discover(labels):
+                # What the game's own code unlocks in persistent data, found by reading it: on/off values and
+                # numbers it sets or checks (persistent.gallery_lillian = True), and lists or sets of names it adds
+                # to (persistent.unlocked_galleries.add("ch05_quickie")) with every name it would add.
+                import ast, textwrap
+                code, defaults = script_code()
+                Constant = getattr(ast, "Constant", ())
+
+                def const(n):
+                    if isinstance(n, Constant):
+                        return n.value
+                    if PY2:
+                        if isinstance(n, ast.Str):
+                            # Ren'Py 7's store calls unicode str, so the byte strings ast gives are decoded.
+                            return n.s.decode("utf-8", "replace") if isinstance(n.s, type(b"")) else n.s
+                        if isinstance(n, ast.Num):
+                            return n.n
+                        if isinstance(n, ast.Name) and n.id in ("True", "False"):
+                            return n.id == "True"
+                    return None
+
+                def field(n, aliases):
+                    if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "persistent":
+                        return n.attr
+                    if isinstance(n, ast.Name) and n.id in aliases:
+                        return aliases[n.id]
+                    return None
+
+                def callee(n):
+                    f = n.func
+                    return f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else None)
+
+                trees = []
+                for text in code:
+                    src = textwrap.dedent(text)
+                    for mode in ("exec", "eval"):
+                        try:
+                            trees.append(ast.parse(src, "<renchan>", mode))
+                            break
+                        except Exception:
+                            pass
+
+                kinds, lists, names = {}, {}, {}
+
+                def mark(x, shape):
+                    # Adding with .add means a set; "in" alone says nothing about the shape.
+                    if shape == "set" or lists.get(x) is None:
+                        lists[x] = shape
+                sinks, functions = {}, []
+
+                def note_kind(name, value):
+                    if isinstance(value, bool):
+                        kinds.setdefault(name, "bool")
+                    elif isinstance(value, int_types + (float,)):
+                        kinds.setdefault(name, "int")
+
+                def visit(node, aliases, params):
+                    fname, pnames = params
+                    for n in ast.walk(node):
+                        if isinstance(n, ast.Assign):
+                            for t in n.targets:
+                                x = field(t, {})
+                                if x is None:
+                                    if isinstance(t, ast.Name) and field(n.value, {}) is not None:
+                                        aliases[t.id] = field(n.value, {})
+                                    continue
+                                note_kind(x, const(n.value))
+                                if isinstance(n.value, ast.Call) and callee(n.value) in ("max", "min"):
+                                    kinds.setdefault(x, "int")
+                                if isinstance(n.value, ast.Call) and callee(n.value) == "set" or isinstance(n.value, ast.Set):
+                                    mark(x, "set")
+                                elif isinstance(n.value, ast.List):
+                                    mark(x, "list")
+                        elif isinstance(n, ast.AugAssign):
+                            x = field(n.target, {})
+                            if x is not None:
+                                note_kind(x, const(n.value))
+                        elif isinstance(n, ast.Compare) and len(n.comparators) == 1:
+                            left, right, op = n.left, n.comparators[0], n.ops[0]
+                            if isinstance(op, (ast.In, ast.NotIn)):
+                                x = field(right, aliases)
+                                if x is not None:
+                                    mark(x, None)
+                                    v = const(left)
+                                    if isinstance(v, text_types):
+                                        names.setdefault(x, set()).add(v)
+                                    elif isinstance(left, ast.Name) and left.id in pnames:
+                                        sinks[(fname, pnames.index(left.id))] = x
+                            else:
+                                x = field(left, {})
+                                if x is not None:
+                                    note_kind(x, const(right))
+                        elif isinstance(n, ast.Call):
+                            f = n.func
+                            if isinstance(f, ast.Attribute) and f.attr in ("add", "append") and len(n.args) == 1:
+                                x = field(f.value, aliases)
+                                if x is not None:
+                                    mark(x, "set" if f.attr == "add" else "list")
+                                    v = const(n.args[0])
+                                    if isinstance(v, text_types):
+                                        names.setdefault(x, set()).add(v)
+                                    elif isinstance(n.args[0], ast.Name) and n.args[0].id in pnames:
+                                        sinks[(fname, pnames.index(n.args[0].id))] = x
+                            if callee(n) in ("SetField", "ToggleField") and len(n.args) >= 2 and isinstance(n.args[0], ast.Name) and n.args[0].id == "persistent":
+                                x = const(n.args[1])
+                                if isinstance(x, text_types):
+                                    note_kind(x, const(n.args[2]) if len(n.args) > 2 else True)
+
+                for tree in trees:
+                    for n in ast.walk(tree):
+                        if isinstance(n, (ast.FunctionDef, getattr(ast, "AsyncFunctionDef", ast.FunctionDef))):
+                            params = [getattr(a, "arg", None) or getattr(a, "id", None) for a in n.args.args]
+                            if params and params[0] in ("self", "cls"):
+                                params = params[1:]
+                            functions.append((n, (n.name, params)))
+                    visit(tree, {}, (None, []))
+                for n, params in functions:
+                    visit(n, {}, params)
+
+                calls = []
+                for tree in trees:
+                    for n in ast.walk(tree):
+                        if isinstance(n, ast.Call):
+                            name, args = callee(n), list(n.args)
+                            # Function(meet_girl, "Emma") in a screen calls meet_girl("Emma").
+                            if name == "Function" and args and isinstance(args[0], ast.Name):
+                                name, args = args[0].id, args[1:]
+                            calls.append((name, args))
+                # A function that passes its own argument on to one that unlocks, unlocks too:
+                # scene_replay_end(replay_id) calls _mark_scene_replay_unlocked(replay_id).
+                for _ in range(4):
+                    for fn, (fname, params) in functions:
+                        for n in ast.walk(fn):
+                            if isinstance(n, ast.Call):
+                                for i, a in enumerate(n.args):
+                                    if isinstance(a, ast.Name) and a.id in params and (callee(n), i) in sinks:
+                                        sinks.setdefault((fname, params.index(a.id)), sinks[(callee(n), i)])
+                for name, args in calls:
+                    for i, a in enumerate(args):
+                        x = sinks.get((name, i))
+                        v = const(a)
+                        if x is not None and isinstance(v, text_types):
+                            names.setdefault(x, set()).add(v)
+                for x, source in defaults.items():
+                    s = source.strip()
+                    if s.startswith("set(") or s.startswith("{"):
+                        mark(x, "set")
+                    elif s.startswith("["):
+                        mark(x, "list")
+
+                p = renpy.game.persistent
+                flags = dict((x, k) for x, k in kinds.items() if unlockish(x) and not x.startswith("_") and x not in lists)
+                found = {}
+                for x, shape in lists.items():
+                    if not unlockish(x):
+                        continue
+                    current = getattr(p, x, None)
+                    want = set(names.get(x, ()))
+                    # A replay list that holds scene names, such as Desirium's replay_gallery_unlocked, takes every scene.
+                    if "replay" in x.lower() and current and all(isinstance(i, text_types) for i in current) and 2 * len([i for i in current if i in labels]) >= len(current):
+                        want.update(labels)
+                    if want:
+                        found[x] = (shape or "list", want)
+                return flags, found
+
             try:
                 def story_labels():
                     # The game's labels; Ren'Py's own start with _.
@@ -266,29 +513,52 @@ public enum SaveTool {
                     report["pictures"] = sorted(pictures, key=lambda p: p["path"])
                     raise _RenChanDone()
 
-                elif args.action in ("pdump", "pset", "unlock", "replays"):
+                elif args.action in ("pdump", "pset", "unlock", "replays", "fill"):
                     # Persistent data: Ren'Py loaded it before running this command, and saving it the
                     # usual way signs it with this Mac's key, so the game reads it without asking.
                     p = renpy.game.persistent
                     fields = p.__dict__
                     if args.action == "pdump":
+                        labels = story_labels()
+                        flags, lists = discover(labels)
                         found = []
                         for name in sorted(fields):
                             v = fields[name]
-                            if name.startswith("_") or callable(v) or isinstance(v, type(os)):
+                            if name.startswith("_") or callable(v) or isinstance(v, type(os)) or (v is None and name in flags):
                                 continue
                             walk(name, v, 0, found, None)
+                        # Values the game sets as it goes but hasn't yet, such as a gallery the player hasn't reached.
+                        for name in sorted(flags):
+                            if fields.get(name) is None:
+                                found.append({"name": name, "kind": flags[name], "value": "false" if flags[name] == "bool" else "0", "unset": True})
                         report["variables"] = found
+                        report["lists"] = [{"name": name, "count": len(getattr(p, name, None) or ()),
+                                            "missing": len([w for w in want if w not in (getattr(p, name, None) or ())])}
+                                           for name, (shape, want) in sorted(lists.items())]
                         report["images"] = len(renpy.list_images())
-                        labels = story_labels()
                         report["labels"] = len(labels)
                         report["seenLabels"] = len([l for l in labels if renpy.seen_label(l)])
                     elif args.action == "pset":
                         changed, refused = [], []
+                        flags = None
                         for name, value in read_changes().items():
                             try:
                                 root, steps = split_path(name)
-                                if root.startswith("_") or root not in fields:
+                                if root.startswith("_"):
+                                    raise KeyError(name)
+                                if not steps and fields.get(root) is None:
+                                    # A value the game hasn't set yet, when its code sets it to this kind.
+                                    if flags is None:
+                                        flags = discover(story_labels())[0]
+                                    # Not "kind": that name is the helper above, which convert() calls.
+                                    flag = flags.get(root)
+                                    fits = isinstance(value, bool) if flag == "bool" else (flag == "int" and isinstance(value, int_types) and not isinstance(value, bool))
+                                    if not fits:
+                                        raise TypeError(name)
+                                    setattr(p, root, value)
+                                    changed.append(name)
+                                    continue
+                                if root not in fields:
                                     raise KeyError(name)
                                 if not steps:
                                     new = convert(fields[root], value)
@@ -310,6 +580,24 @@ public enum SaveTool {
                             renpy.save_persistent()
                         report["changed"] = sorted(changed)
                         report["refused"] = sorted(refused)
+                    elif args.action == "fill":
+                        # Every name the game's own code adds to its unlock lists, such as each scene replay.
+                        count = 0
+                        for name, (shape, want) in discover(story_labels())[1].items():
+                            current = getattr(p, name, None)
+                            if current is None:
+                                current = set() if shape == "set" else []
+                                setattr(p, name, current)
+                            add = getattr(current, "add", None) or getattr(current, "append", None)
+                            if add is None:
+                                continue
+                            for w in sorted(want):
+                                if w not in current:
+                                    add(w)
+                                    count += 1
+                        if count:
+                            renpy.save_persistent()
+                        report["unlocked"] = count
                     elif args.action == "replays":
                         # Seen labels are kept apart from seen lines of dialogue, so Skip still stops at unread text.
                         mark = getattr(renpy, "mark_label_seen", None)

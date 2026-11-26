@@ -46,6 +46,10 @@ struct RunAndDevToolsRows: View {
             Text("Fast Skip (>)")
         }
         .help("Let the > key skip ahead to the next choice, from the next launch")
+        Toggle(isOn: Binding(get: { game.devTools.walkthrough }, set: { on in model.update(game.id) { $0.devTools.walkthrough = on } })) {
+            Text("Game’s Walkthrough")
+        }
+        .help("Keep on the walkthrough the game has built in, such as Desirium’s hints beside choices, in every save, from the next launch. Games without one aren’t changed.")
     }
 }
 

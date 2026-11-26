@@ -24,6 +24,8 @@ struct SaveDetail: View {
     @State private var labels = 0
     @State private var seenLabels = 0
     @State private var confirmReplays = false
+    @State private var lists: [UnlockList] = []
+    @State private var confirmLists = false
     @State private var onlyChanges = false
     @State private var confirmAll = false
 
@@ -98,6 +100,12 @@ struct SaveDetail: View {
         } message: {
             Text("This unlocks the game’s replays. Text you haven’t read stays unread, so Skip still stops there. RenChan backs up the saves first.")
         }
+        .confirmationDialog(missingNames == 1 ? String(localized: "Add 1 name to the game’s unlock lists?")
+                                              : String(localized: "Add \(missingNames) names to the game’s unlock lists?"), isPresented: $confirmLists) {
+            Button("Add All") { fillLists() }
+        } message: {
+            Text("These are the scenes, galleries and characters the game’s own code unlocks as you play. RenChan backs up the saves first.")
+        }
         .confirmationDialog(String(localized: "Mark all \(images) images as seen?"), isPresented: $confirmUnlock) {
             Button("Unlock All Images") { unlock() }
         } message: {
@@ -147,6 +155,18 @@ struct SaveDetail: View {
                         .help("Mark every scene as played, which unlocks replays made with Ren'Py’s Replay. Text you haven’t read stays unread for Skip.")
                 }
             }
+            if !lists.isEmpty {
+                // Games with their own replay or gallery menu keep lists of what's unlocked, such as Echoes of Allure's.
+                LabeledContent("Unlock Lists") {
+                    HStack(spacing: Space.sm) {
+                        Text(missingNames == 0 ? String(localized: "All added") : String(localized: "\(missingNames) to add"))
+                            .foregroundStyle(.secondary).monospacedDigit()
+                        Button("Add All…") { confirmLists = true }
+                            .disabled(loading || missingNames == 0 || model.playing.contains(game.id))
+                            .help("Add every scene, gallery and character the game’s own code unlocks as you play to its unlock lists: \(lists.map(\.name).joined(separator: ", "))")
+                    }
+                }
+            }
         } header: {
             Text("Persistent Data")
         }
@@ -170,6 +190,26 @@ struct SaveDetail: View {
 
     /// The game's own gallery and unlock switches, which games with their own gallery check.
     private var unlockFlags: [SaveVariable] { variables.filter(\.isUnlockFlag) }
+
+    private var missingNames: Int { lists.reduce(0) { $0 + $1.missing } }
+
+    private func fillLists() {
+        loading = true
+        error = nil
+        Task {
+            do {
+                let count = try await model.fillUnlockLists(of: game, modded: modded)
+                done = count == 1 ? String(localized: "Added 1 name to the unlock lists. The saves were backed up first.")
+                                  : String(localized: "Added \(count) names to the unlock lists. The saves were backed up first.")
+                saved()
+                loading = false
+                load()
+            } catch {
+                loading = false
+                self.error = error.localizedDescription
+            }
+        }
+    }
 
     private func unlockReplays() {
         loading = true
@@ -245,6 +285,7 @@ struct SaveDetail: View {
                     Text(verbatim: variable.name).font(.body.monospaced())
                     // The list item a value belongs to, such as a gallery entry's name.
                     if let note = variable.note { Text(verbatim: note).font(.caption).foregroundStyle(.secondary) }
+                    if variable.unset == true { Text("Not set by the game yet").font(.caption).foregroundStyle(.secondary) }
                 }
                 if edits[variable.name] != nil { Circle().fill(Palette.accent).frame(width: Space.sm, height: Space.sm).help("Changed, not saved yet") }
             }
@@ -264,7 +305,7 @@ struct SaveDetail: View {
                     variables = try await model.readVariables(save, of: game, modded: modded)
                 } else {
                     let info = try await model.readPersistent(of: game, modded: modded)
-                    (variables, images, labels, seenLabels) = (info.variables, info.images, info.labels, info.seenLabels)
+                    (variables, images, labels, seenLabels, lists) = (info.variables, info.images, info.labels, info.seenLabels, info.lists)
                 }
             } catch {
                 self.error = error.localizedDescription

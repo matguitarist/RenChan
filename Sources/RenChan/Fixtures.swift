@@ -39,7 +39,7 @@ enum Fixtures {
           if [ "$5" = "dump" ]; then
             printf '%s' '{"variables":[{"name":"affection_mei","kind":"int","value":"12"},{"name":"bag","kind":"other","value":"list (3)"},{"name":"chapter","kind":"float","value":"2.5"},{"name":"hero","kind":"string","value":"Ana"},{"name":"met_aoi","kind":"bool","value":"true"}]}' > "$last"
           elif [ "$5" = "pdump" ]; then
-            printf '%s' '{"variables":[{"name":"endings_seen","kind":"int","value":"1"},{"name":"gallery_lucy1","kind":"bool","value":"false"},{"name":"lucy_img_201_unlocked","kind":"bool","value":"true"},{"name":"renders[0].unlocked","kind":"bool","value":"false","note":"Hawaiian Dream"},{"name":"true_ending","kind":"bool","value":"false"}],"images":42,"labels":120,"seenLabels":30}' > "$last"
+            printf '%s' '{"variables":[{"name":"endings_seen","kind":"int","value":"1"},{"name":"gallery_lucy1","kind":"bool","value":"false"},{"name":"lucy_img_201_unlocked","kind":"bool","value":"true"},{"name":"renders[0].unlocked","kind":"bool","value":"false","note":"Hawaiian Dream"},{"name":"true_ending","kind":"bool","value":"false"},{"name":"gallery_mei2","kind":"bool","value":"false","unset":true}],"images":42,"labels":120,"seenLabels":30,"lists":[{"name":"unlocked_replays","count":2,"missing":5}]}' > "$last"
           elif [ "$5" = "pictures" ]; then
             printf '{"pictures":[' > "$last"
             find "$base/game" -name '*.png' | sort | {
@@ -50,6 +50,8 @@ enum Fixtures {
               done
             }
             printf ']}' >> "$last"
+          elif [ "$5" = "fill" ]; then
+            printf '%s' '{"unlocked":5}' > "$last"
           elif [ "$5" = "replays" ]; then
             printf '%s' '{"unlocked":90,"labels":120}' > "$last"
           elif [ "$5" = "unlock" ]; then

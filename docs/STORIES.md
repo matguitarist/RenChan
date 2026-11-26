@@ -307,13 +307,15 @@ Status: done
 ## M5 Mod API and tools (0.5.0)
 
 ### S-022 Developer console
-As the user, I switch on Ren'Py's console (Shift+O) and fast skip for a game.
+As the user, I switch on Ren'Py's console (Shift+O) and fast skip for a game, and keep on the walkthrough a game has built in.
 Acceptance:
-- [unit] The dev tools file goes in the copy and leaves when both are off.
+- [unit] The dev tools file goes in the copy and leaves when all are off.
 - [live] config.console and config.fast_skipping are on in real 7.8.7 and 8.6.1.
+- [live] Game's Walkthrough turns a game's `default walkthrough = False` on in real 7.8.7 and 8.6.1; Desirium's `walkthrough` reads True (2026-11-26).
 UX:
-- Flow: inspector › Ren'Py › Console (Shift+O), Fast Skip (>) switches; used from the next launch.
-- Words: "Console (Shift+O)" / « Console (Maj+O) », "Fast Skip (>)" / « Avance rapide (>) ».
+- Flow: inspector › Ren'Py › Console (Shift+O), Fast Skip (>), Game's Walkthrough switches; used from the next launch.
+- Game's Walkthrough: on/off values named walkthrough, show_walkthrough, walkthrough_enabled… in the store or persistent data are set on each time the game's defaults are set (new game, load, rollback), so Desirium shows its hints beside choices in old saves too. Games without one aren't changed.
+- Words: "Console (Shift+O)" / « Console (Maj+O) », "Fast Skip (>)" / « Avance rapide (>) », "Game's Walkthrough" / « Soluce du jeu ».
 Status: done
 
 ### S-023 RenChan mod API
@@ -474,12 +476,17 @@ UX:
 - "Scenes Seen: 30 of 120" with "Mark All Seen…" marks every label of the game as played, which unlocks replays made with Ren'Py's Replay (it checks seen labels). Seen labels are kept apart from seen dialogue, so Skip still stops at unread text.
 - Lists and dictionaries open up (three levels, 5,000 values at most): Eden's `persistent.renders` shows as `renders[0].unlocked` with the item's name ("Hawaiian Dream") under it, so Turn All On and search reach them. Tuples, sets and objects stay read-only.
 - How: RenChan's save tool runs Ren'Py without a window; Ren'Py has already loaded the persistent data, the tool changes it and saves it Ren'Py's own way, signed for this Mac. Unlock marks each image the game defines as seen (`persistent._seen_images`), which is what Ren'Py galleries check. Ren'Py's own fields (starting with _) are not shown.
+- Values the game sets as you play but hasn't set yet are found in its code (`persistent.gallery_lillian = True`, `== True`, SetField) and listed as off, "Not set by the game yet", so Turn All On reaches them: City Devil Restart's 28 gallery switches. Numbers set the same way (Echoes of Allure's `highest_chapter_completed`, which opens chapters and early replays) can be typed in.
+- "Unlock Lists: 74 to add" with "Add All…" → "Add 74 names to the game's unlock lists?" → Add All. A list or set in the persistent data whose name has an unlock word gets every name the game's own code would add to it: string literals passed to the functions that add to it, followed through functions that pass their argument on (Echoes' `scene_replay_end("ch05_quickie")` → `_mark_scene_replay_unlocked`), and every scene for a replay list that holds scene names (Desirium's `replay_gallery_unlocked`). Desirium: 9 girls and 66 scenes; Echoes of Allure: 62 scene replays and 3 bonus galleries.
+- Words: "Unlock Lists" / « Listes de déblocage », "Add All…" / « Tout ajouter… », "Not set by the game yet" / « Pas encore défini par le jeu ».
 - Words: "Persistent Data" / « Données persistantes », "Unlock All…" / « Tout débloquer… ».
 Acceptance:
 - [live] On real 7.8.7 and 8.6.1: an int and a flag are read and changed, _ fields and unknown names are refused, values inside a list of dictionaries and a dictionary change, a tuple and a missing index are refused, images are unlocked, two unplayed scenes are marked as seen, and the game sees all of it without asking.
 - Eden (8.5.3, a copy of its persistent data in a temp HOME): 60 gallery entries listed with their names, the 59 that were off turned on (2026-11-23).
 - [unit] A game's own unlock values are found by name (unlock, gallery) among on/off values only.
-- [self] Values are read, Unlock backs up then unlocks, a change is sent.
+- [live] On real 7.8.7 and 8.6.1: a gallery switch never set is listed and set, an unknown one is refused, and Add All fills a set and a list with the names the game's functions add, so the game sees all of it.
+- Desirium 0.12.5a, Echoes of Allure 10.0.3 and City Devil Restart 0.4.0 (8.6.1, clones in a temp HOME): 9 + 66, 62 + 3 names added and 28 switches found (2026-11-26).
+- [self] Values are read, Unlock backs up then unlocks, Add All backs up then fills the lists, a change is sent.
 Status: done
 
 ### S-041 Change saves with care
