@@ -1,5 +1,13 @@
 # RenChan — Fix log
 
+## 2026-11-27 Persistent Data failed on Eternum, and missed what games check in if statements
+
+Symptom: Saves › Persistent Data on Eternum showed "Exception: Character expects its what argument to be a string". In every game, values the code only checks in an `if` statement (`if persistent.endings_count >= 4:`) or in screen code held in plain lists were never found, so they weren't listed as "Not set by the game yet".
+Cause: the save tool runs in the game's store, where the game's names hide Python's: Eternum defines a character called `id`, so `id(o)` called it; and the store's `list` and `dict` are Ren'Py's revertable kinds, so `isinstance(o, list)` was false for the plain lists inside compiled statements and the walk never opened them. The walk also kept only ids of objects it had seen, so a freed temporary's id could hide a later object.
+Fix: the tool takes the functions it uses from Python's builtins at its start, the walk checks against the builtin list, tuple, set and dict, keeps each object it has seen, and reads the code in a fixed order.
+Test: live "theGamesOwnUnlocksAreFoundAndFilled" (an unset counter checked only in an if statement, fails on the old code); Eternum (8.6.1, a temp clone) reads 10 values and 435 scenes.
+Rule: Python that RenChan runs inside a game shares the game's store: take builtins from the builtins module, never by bare name, and check types against the builtin ones.
+
 ## 2026-11-25 Dropping several zips asked about the last one only; an older scan replaced a newer one
 
 Symptom: dropping three zips on the library asked "Unpack …?" for the last one; the other two were never added and nothing said so. Choosing Look in Another Folder… while the default Find Games scan ran could show the default scan's games under the chosen folder's name.

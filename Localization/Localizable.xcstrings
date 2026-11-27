@@ -4341,6 +4341,16 @@
         }
       }
     },
+    "Set to %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à %lld"
+          }
+        }
+      }
+    },
     "Sharpen": {
       "localizations": {
         "fr": {
@@ -4697,6 +4707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les sauvegardes du jeu, ou celles faites avec des mods"
+          }
+        }
+      }
+    },
+    "The highest number the game’s code checks this value against, such as its last chapter. Nothing is written until Save Changes.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plus grand nombre auquel le code du jeu compare cette valeur, comme son dernier chapitre. Rien n’est écrit avant Enregistrer les modifications."
           }
         }
       }

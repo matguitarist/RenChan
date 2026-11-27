@@ -563,10 +563,18 @@ Status: done
 
 ### S-045 Suggest the chapter value
 As the user, I see a suggested value for chapter counters (Echoes' `highest_chapter_completed`) in persistent data, so unlocking a chapter gallery doesn't need guessing.
+Screens: saves-persistent
 Depends: S-040
 UX:
-- The highest number the scripts compare the counter against is offered as "Set to 8".
-Status: todo
+- The highest number the scripts compare the counter against or set it to is offered as "Set to 10" / « Mettre à 10 » beside the value, while the value is lower; it waits for Save Changes.
+- Followed through the code: `highest_chapter_completed = max(chapter_num, …)` and `init_chapter(10)` setting `store.chapter_num` give 10; a literal comparison (`>= 4`) counts too. Only counters of progress or unlocks (chapter, episode, day, act, part, stage, season, progress, or an unlock word) get one, so a text size or a volume doesn't.
+Acceptance:
+- [live] On real 7.8.7 and 8.6.1: a counter set from max(chapter_num, …) with init_chapter(3) and init_chapter(7) suggests 7; an unset counter checked in an if statement is listed with 4.
+- [unit] A suggestion shows only for a number below it.
+- [self] The persistent data's counter offers 3; an on/off value offers nothing.
+- Echoes of Allure 10.0.3 (8.6.1, a temp clone and HOME): `highest_chapter_completed` → 10. Desirium's settings (text size, volume) get none. Eternum's persistent data now opens (2026-11-27, see FIXLOG).
+- Snapshots: saves-persistent, light and dark, English and French.
+Status: done
 
 ### S-046 Unlock Everything…
 As the user, one button unlocks a game's images, scenes, replays and unlock lists, with one backup first.

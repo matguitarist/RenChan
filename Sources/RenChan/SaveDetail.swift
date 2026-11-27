@@ -267,11 +267,18 @@ struct SaveDetail: View {
                 Toggle(isOn: Binding(get: { binding.wrappedValue == "true" }, set: { binding.wrappedValue = $0 ? "true" : "false" })) { Text(verbatim: variable.name) }
                     .labelsHidden()
             case .int, .float, .string:
-                TextField(text: binding) { Text(verbatim: variable.name) }
-                    .labelsHidden()
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 220)
-                    .foregroundStyle(variable.encode(binding.wrappedValue) == nil ? Color.orange : Color.primary)
+                HStack(spacing: Space.sm) {
+                    // S-045: a chapter counter offers the highest number the game's code checks it against.
+                    if let suggestion = variable.suggestion, binding.wrappedValue != String(suggestion) {
+                        Button("Set to \(suggestion)") { binding.wrappedValue = String(suggestion) }
+                            .help("The highest number the game’s code checks this value against, such as its last chapter. Nothing is written until Save Changes.")
+                    }
+                    TextField(text: binding) { Text(verbatim: variable.name) }
+                        .labelsHidden()
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 220)
+                        .foregroundStyle(variable.encode(binding.wrappedValue) == nil ? Color.orange : Color.primary)
+                }
             case .none, .other:
                 Text(variable.value).foregroundStyle(.secondary).lineLimit(1)
                     .help("RenChan changes on/off values, numbers and text only")

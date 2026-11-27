@@ -62,3 +62,13 @@ private func makeSave(_ url: URL, json: String, name: String) throws {
     // A deflated entry with no bytes left.
     #expect(ZipReader.inflate(Data(), size: 10) == nil)
 }
+
+@Test func aCounterBelowItsSuggestedNumberOffersIt() {
+    // S-045: Echoes of Allure's highest_chapter_completed, with 10 chapters.
+    #expect(SaveVariable(name: "highest_chapter_completed", kind: .int, value: "3", suggested: 10).suggestion == 10)
+    #expect(SaveVariable(name: "highest_chapter_completed", kind: .int, value: "10", suggested: 10).suggestion == nil)
+    #expect(SaveVariable(name: "highest_chapter_completed", kind: .int, value: "12", suggested: 10).suggestion == nil)
+    #expect(SaveVariable(name: "chapter", kind: .float, value: "2.5", suggested: 10).suggestion == nil)
+    let decoded = try? JSONDecoder().decode(SaveVariable.self, from: Data(#"{"name":"c","kind":"int","value":"0","suggested":8}"#.utf8))
+    #expect(decoded?.suggestion == 8)
+}

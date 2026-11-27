@@ -13,13 +13,23 @@ public struct SaveVariable: Codable, Hashable, Sendable, Identifiable {
     /// A persistent value the game's code sets but hasn't yet, such as the switch for a gallery not reached:
     /// the value shown is off or 0, and changing it sets it for the first time.
     public var unset: Bool?
+    /// For a counter such as Echoes of Allure's highest_chapter_completed, the highest number the game's code
+    /// compares it with or sets it to (S-045): the chapter count, which opens every chapter.
+    public var suggested: Int?
 
-    public init(name: String, kind: Kind, value: String, note: String? = nil, unset: Bool? = nil) {
+    public init(name: String, kind: Kind, value: String, note: String? = nil, unset: Bool? = nil, suggested: Int? = nil) {
         self.name = name
         self.kind = kind
         self.value = value
         self.note = note
         self.unset = unset
+        self.suggested = suggested
+    }
+
+    /// The suggested number, when the counter is below it.
+    public var suggestion: Int? {
+        guard kind == .int, let suggested, let current = Int(value), current < suggested else { return nil }
+        return suggested
     }
 
     public var editable: Bool { [.bool, .int, .float, .string].contains(kind) }
@@ -128,6 +138,16 @@ public enum SaveTool {
         def _renchan_saves():
             import io, json, os, sys, zipfile
             import renpy.compat.pickle as _pickle
+            # The tool runs in the game's store, where a game's own names hide Python's: Eternum has a
+            # character called id. The functions it uses are taken from Python itself.
+            try:
+                import builtins as _b
+            except ImportError:
+                import __builtin__ as _b
+            (id, len, max, min, isinstance, getattr, setattr, hasattr, callable, dir, sorted, repr, any, all,
+             enumerate, range, type) = (_b.id, _b.len, _b.max, _b.min, _b.isinstance, _b.getattr, _b.setattr,
+                                        _b.hasattr, _b.callable, _b.dir, _b.sorted, _b.repr, _b.any, _b.all,
+                                        _b.enumerate, _b.range, _b.type)
 
             ap = renpy.arguments.ArgumentParser(description="RenChan save tool")
             ap.add_argument("action")
@@ -250,7 +270,12 @@ public enum SaveTool {
             def script_code():
                 # The Python of every statement and screen, as text: blocks, $ lines, conditions and screen
                 # expressions, but not dialogue. Also each "default persistent.x = ..." with its code.
-                found, seen, defaults = set(), set(), {}
+                # seen keeps each object, not only its id: a value made on the fly by getattr would be freed and
+                # its id reused by a later object, which would then be skipped.
+                found, seen, defaults = set(), {}, {}
+                # In the store, list and dict are Ren'Py's revertable kinds; compiled statements hold plain ones,
+                # such as an if statement's conditions, so the walk checks against the builtin types.
+                seqs, maps = (_b.list, _b.tuple, _b.set, _b.frozenset), _b.dict
                 stack = list(renpy.game.script.namemap.values())
                 try:
                     stack.extend(getattr(s, "ast", None) for s in renpy.display.screen.screens.values())
@@ -268,12 +293,12 @@ public enum SaveTool {
                         continue
                     if id(o) in seen:
                         continue
-                    seen.add(id(o))
+                    seen[id(o)] = o
                     visits += 1
-                    if isinstance(o, (list, tuple)):
+                    if isinstance(o, seqs):
                         stack.extend(o)
                         continue
-                    if isinstance(o, dict):
+                    if isinstance(o, maps):
                         stack.extend(o.values())
                         continue
                     cls = type(o)
@@ -294,7 +319,7 @@ public enum SaveTool {
                             v = getattr(o, n)
                         except Exception:
                             continue
-                        if not callable(v) or isinstance(v, (list, tuple, dict)):
+                        if not callable(v) or isinstance(v, seqs) or isinstance(v, maps):
                             stack.append(v)
                 return found, defaults
 
@@ -331,7 +356,8 @@ public enum SaveTool {
                     return f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else None)
 
                 trees = []
-                for text in code:
+                # In order, so a value both set and compared gets the same kind on every run.
+                for text in sorted(code):
                     src = textwrap.dedent(text)
                     for mode in ("exec", "eval"):
                         try:
@@ -341,6 +367,24 @@ public enum SaveTool {
                             pass
 
                 kinds, lists, names = {}, {}, {}
+                # Numbers a counter reaches (S-045): literals it's compared with or set to, and through a store
+                # variable or a function's argument: highest = max(chapter_num, ...), init_chapter(10) sets chapter_num.
+                nums, feeds, svals, numsinks = {}, {}, {}, {}
+
+                def number(n):
+                    v = const(n)
+                    return v if isinstance(v, int_types) and not isinstance(v, bool) and 0 < v <= 100000 else None
+
+                def pfield(n):
+                    # persistent.x, also inside (persistent.x or 0)
+                    if isinstance(n, ast.BoolOp) and n.values:
+                        n = n.values[0]
+                    return field(n, {})
+
+                def storevar(t, top):
+                    if isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "store":
+                        return t.attr
+                    return t.id if top and isinstance(t, ast.Name) else None
 
                 def mark(x, shape):
                     # Adding with .add means a set; "in" alone says nothing about the shape.
@@ -361,12 +405,29 @@ public enum SaveTool {
                             for t in n.targets:
                                 x = field(t, {})
                                 if x is None:
+                                    s = storevar(t, fname is None and id(n) not in infunc)
+                                    if s is not None:
+                                        if number(n.value) is not None:
+                                            svals.setdefault(s, set()).add(number(n.value))
+                                        elif isinstance(n.value, ast.Name) and n.value.id in pnames:
+                                            numsinks[(fname, pnames.index(n.value.id))] = ("s", s)
                                     if isinstance(t, ast.Name) and field(n.value, {}) is not None:
                                         aliases[t.id] = field(n.value, {})
                                     continue
                                 note_kind(x, const(n.value))
+                                if number(n.value) is not None:
+                                    nums.setdefault(x, set()).add(number(n.value))
                                 if isinstance(n.value, ast.Call) and callee(n.value) in ("max", "min"):
                                     kinds.setdefault(x, "int")
+                                    for a in n.value.args:
+                                        if isinstance(a, ast.BinOp):
+                                            a = a.left
+                                        if isinstance(a, ast.Name) and a.id in pnames:
+                                            numsinks[(fname, pnames.index(a.id))] = ("p", x)
+                                        elif isinstance(a, ast.Name):
+                                            feeds.setdefault(a.id, set()).add(x)
+                                        elif number(a) is not None:
+                                            nums.setdefault(x, set()).add(number(a))
                                 if isinstance(n.value, ast.Call) and callee(n.value) == "set" or isinstance(n.value, ast.Set):
                                     mark(x, "set")
                                 elif isinstance(n.value, ast.List):
@@ -390,6 +451,14 @@ public enum SaveTool {
                                 x = field(left, {})
                                 if x is not None:
                                     note_kind(x, const(right))
+                                for a, b in ((left, right), (right, left)):
+                                    x = pfield(a)
+                                    if x is None:
+                                        continue
+                                    if number(b) is not None:
+                                        nums.setdefault(x, set()).add(number(b))
+                                    elif isinstance(b, ast.Name) and b.id in pnames:
+                                        numsinks[(fname, pnames.index(b.id))] = ("p", x)
                         elif isinstance(n, ast.Call):
                             f = n.func
                             if isinstance(f, ast.Attribute) and f.attr in ("add", "append") and len(n.args) == 1:
@@ -413,6 +482,8 @@ public enum SaveTool {
                             if params and params[0] in ("self", "cls"):
                                 params = params[1:]
                             functions.append((n, (n.name, params)))
+                infunc = set(id(m) for fn, _ in functions for m in ast.walk(fn))
+                for tree in trees:
                     visit(tree, {}, (None, []))
                 for n, params in functions:
                     visit(n, {}, params)
@@ -435,6 +506,21 @@ public enum SaveTool {
                                 for i, a in enumerate(n.args):
                                     if isinstance(a, ast.Name) and a.id in params and (callee(n), i) in sinks:
                                         sinks.setdefault((fname, params.index(a.id)), sinks[(callee(n), i)])
+                for _ in range(4):
+                    for fn, (fname, params) in functions:
+                        for n in ast.walk(fn):
+                            if isinstance(n, ast.Call):
+                                for i, a in enumerate(n.args):
+                                    if isinstance(a, ast.Name) and a.id in params and (callee(n), i) in numsinks:
+                                        numsinks.setdefault((fname, params.index(a.id)), numsinks[(callee(n), i)])
+                for name, args in calls:
+                    for i, a in enumerate(args):
+                        to = numsinks.get((name, i))
+                        if to is not None and number(a) is not None:
+                            (nums if to[0] == "p" else svals).setdefault(to[1], set()).add(number(a))
+                for s, xs in feeds.items():
+                    for x in xs:
+                        nums.setdefault(x, set()).update(svals.get(s, ()))
                 for name, args in calls:
                     for i, a in enumerate(args):
                         x = sinks.get((name, i))
@@ -461,7 +547,13 @@ public enum SaveTool {
                         want.update(labels)
                     if want:
                         found[x] = (shape or "list", want)
-                return flags, found
+                # Only counters of progress or unlocks: a text size or volume the code compares isn't one.
+                progress = set(("ch", "chap", "chapter", "chapters", "ep", "episode", "episodes", "day", "days", "act", "part", "stage", "season", "progress"))
+                def counter(x):
+                    words = [w for w in re.split(r"[^a-z]+", x.lower()) if w]
+                    return unlockish(x) or any(w in progress for w in words)
+                suggest = dict((x, max(v)) for x, v in nums.items() if v and kinds.get(x) == "int" and not x.startswith("_") and counter(x))
+                return flags, found, suggest
 
             try:
                 def story_labels():
@@ -520,7 +612,7 @@ public enum SaveTool {
                     fields = p.__dict__
                     if args.action == "pdump":
                         labels = story_labels()
-                        flags, lists = discover(labels)
+                        flags, lists, suggest = discover(labels)
                         found = []
                         for name in sorted(fields):
                             v = fields[name]
@@ -531,6 +623,9 @@ public enum SaveTool {
                         for name in sorted(flags):
                             if fields.get(name) is None:
                                 found.append({"name": name, "kind": flags[name], "value": "false" if flags[name] == "bool" else "0", "unset": True})
+                        for row in found:
+                            if row["kind"] == "int" and row["name"] in suggest:
+                                row["suggested"] = suggest[row["name"]]
                         report["variables"] = found
                         report["lists"] = [{"name": name, "count": len(getattr(p, name, None) or ()),
                                             "missing": len([w for w in want if w not in (getattr(p, name, None) or ())])}

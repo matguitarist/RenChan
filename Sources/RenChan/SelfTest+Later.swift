@@ -298,6 +298,8 @@ extension SelfTest {
             check("S-040 persistent values are read with the game's Ren'Py",
                   read?.variables.map(\.name) == ["endings_seen", "gallery_lucy1", "lucy_img_201_unlocked", "renders[0].unlocked", "true_ending", "gallery_mei2"] && read?.images == 42
                   && read?.labels == 120 && read?.seenLabels == 30, "\(String(describing: read)) \(failure)")
+            check("S-045 a counter offers the highest number the game's code checks it against",
+                  read?.variables.first?.suggestion == 3 && read?.variables.first(where: { $0.name == "gallery_lucy1" })?.suggestion == nil)
             check("S-040 a gallery switch the game hasn't set yet is listed as off, with the game's unlock lists",
                   read?.variables.last?.unset == true && read?.variables.last?.isUnlockFlag == true
                   && read?.lists == [UnlockList(name: "unlocked_replays", count: 2, missing: 5)], "\(String(describing: read))")

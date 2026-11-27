@@ -598,7 +598,13 @@ struct Live {
             default persistent.unlocked_galleries = set()
             default persistent.unlocked_girls = []
             default walkthrough = False
+            default chapter_num = 1
+            default persistent.highest_chapter_completed = 0
             init python:
+                def init_chapter(n):
+                    store.chapter_num = n
+                def chapter_open(ch):
+                    return ch <= (persistent.highest_chapter_completed or 0)
                 def unlock_gallery(gallery_id):
                     persistent.unlocked_galleries.add(gallery_id)
                 def scene_end(replay_id):
@@ -606,6 +612,17 @@ struct Live {
                 def meet(name):
                     if name not in persistent.unlocked_girls:
                         persistent.unlocked_girls.append(name)
+            label chapter_end:
+                $ persistent.highest_chapter_completed = max(chapter_num, persistent.highest_chapter_completed or 0)
+                if persistent.endings_count >= 4:
+                    return
+                return
+            label ch3:
+                $ init_chapter(3)
+                return
+            label ch7:
+                $ init_chapter(7)
+                return
             label pool:
                 $ persistent.gallery_pool = True
                 $ unlock_gallery("pool")
@@ -627,6 +644,10 @@ struct Live {
         #expect(pool?.unset == true && pool?.kind == .bool && pool?.value == "false" && pool?.isUnlockFlag == true, "\(String(describing: dump)) \(log.suffix(1500))")
         #expect(dump.lists == [UnlockList(name: "unlocked_galleries", count: 1, missing: 1), UnlockList(name: "unlocked_girls", count: 0, missing: 1)],
                 "\(String(describing: dump.lists))")
+        // S-045: the highest chapter init_chapter is called with reaches the counter through chapter_num; a literal comparison counts too.
+        let chapter = dump.variables?.first { $0.name == "highest_chapter_completed" }
+        let endings = dump.variables?.first { $0.name == "endings_count" }
+        #expect(chapter?.suggested == 7 && chapter?.value == "0" && endings?.suggested == 4 && endings?.unset == true, "\(dump.variables?.map { "\($0.name)=\($0.value)/\($0.suggested ?? -1)" } ?? [])")
         let changes = root.appending(path: "changes.json")
         try SaveTool.writeChanges(["gallery_pool": true, "gallery_nowhere": true], to: changes)
         log = try await Self.runGame(runtime, copy: copy, home: home, arguments: SaveTool.persistentSetArguments(changes: changes, output: out))
