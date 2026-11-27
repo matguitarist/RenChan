@@ -546,7 +546,7 @@ Acceptance:
 - Snapshots: find-details-none, game-other-details, library-by-developer, light and dark, English and French.
 Status: done
 
-## M10 Unlock with less fuss (next)
+## M10 Unlock with less fuss (done)
 
 ### S-044 Game's Walkthrough only when the game has one
 As the user, I see the Game's Walkthrough switch only for games that ship a walkthrough mode, such as Desirium.
@@ -594,10 +594,21 @@ Status: done
 
 ### S-047 Walkthrough mods from F95zone threads
 As the user, when a linked F95zone thread names a walkthrough mod, RenChan offers it on the game's Mods page.
+Screens: game-mods
 Depends: S-043, S-021
 UX:
-- Only from a thread the person linked; RenChan never searches the site, and a login wall is said as such.
-Status: todo
+- Only from a thread the person linked (watched page or pasted link); RenChan never searches the site. It reads the thread once when the game's Mods are first shown, and again with "Look Again".
+- Mods › each offered mod: its name, "From the F95zone thread · mega.nz", Open (the download page in the browser, since download sites need one) → the person drops the download on Mods as before.
+- Found on a line of the first post that names a walkthrough mod ("Walkthrough Mod: MEGA - PIXELDRAIN"), a link whose text does ("Echoes Walkthrough Mod by Nova", a mod's own thread), or under such a heading or spoiler. A walkthrough alone (a PDF guide) and other mods aren't offered.
+- A login wall is said as such: "The F95zone thread needs a login, so RenChan can't read its mods…" with Open Thread.
+Limits found:
+- F95zone shows its login page to visitors for adult games' threads, so for most games RenChan can only open the thread.
+Acceptance:
+- [unit] Walkthrough mods are found on a line, in a link's text, and under a spoiler; a PDF walkthrough, a gallery mod, a soundtrack and member links aren't; masked links show their host.
+- [live] A real thread open to visitors is read with its mods; an adult one reports its login wall.
+- [self] A linked thread's mods are kept with the game; a test run never reads F95zone.
+- Snapshots: game-mods, light and dark, English and French.
+Status: done
 
 ## Later
 - Download Windows-only Steam games with SteamCMD.

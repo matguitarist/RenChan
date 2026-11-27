@@ -233,6 +233,29 @@ struct GameSourcesTests {
         #expect(F95Thread.parse("<title>Log in | F95zone</title>", page: URL(string: "https://f95zone.to/threads/1/")!) == nil)
     }
 
+    static let modsPost = """
+    <b>Developer</b>: Allure Studio <a href="https://www.patreon.com/allure">Patreon</a><br />
+    <b>DOWNLOAD</b><br />
+    <b>Win/Linux</b>: <a href="https://f95zone.to/masked/mega.nz/2/aaa">MEGA</a> - <a href="https://f95zone.to/masked/pixeldrain.com/2/bbb">PIXELDRAIN</a><br />
+    <b>Walkthrough</b>: <a href="https://allure.itch.io/guide.pdf">PDF</a><br />
+    <b>Gallery Unlock Mod</b>: <a href="https://f95zone.to/masked/mega.nz/2/ccc">MEGA</a><br />
+    <b>Walkthrough Mod</b>: <a href="https://f95zone.to/masked/mega.nz/2/ddd">MEGA</a> - <a href="https://f95zone.to/masked/pixeldrain.com/2/eee">PIXELDRAIN</a><br />
+    <a href="https://f95zone.to/threads/echoes-of-allure-walkthrough-mod.4567/">Echoes Walkthrough Mod by Nova</a> by <a href="https://f95zone.to/members/nova.12/">Nova</a><br />
+    <div class="bbCodeSpoiler"><button><span class="bbCodeSpoiler-button-title">Walkthrough Mod by Sam</span></button><div class="bbCodeBlock-content">
+    <a href="https://gofile.io/d/xyz">GOFILE</a><br /></div></div>
+    <b>Extras</b>:<br />
+    <a href="https://f95zone.to/masked/mega.nz/2/fff">Soundtrack</a><br />
+    """
+
+    @Test func anF95ThreadsWalkthroughModsAreFound() {
+        let mods = F95Thread.walkthroughMods(inPost: Self.modsPost)
+        #expect(mods.map(\.name) == ["Walkthrough Mod", "Walkthrough Mod", "Echoes Walkthrough Mod by Nova", "Walkthrough Mod by Sam"], "\(mods)")
+        #expect(mods.map(\.host) == ["mega.nz", "pixeldrain.com", "F95zone", "gofile.io"])
+        #expect(F95Thread.walkthroughMods(inPost: "<b>Walkthrough</b>: <a href=\"https://a.b/guide.pdf\">PDF</a>").isEmpty)
+        let old = try? JSONDecoder().decode(GameInfo.self, from: Data(#"{"source":"f95zone","page":"https://f95zone.to/threads/1/","title":"A"}"#.utf8))
+        #expect(old?.mods == [])
+    }
+
     @Test func oldLibrariesWithoutDetailsStillRead() throws {
         let json = #"{"source":"itch","page":"https://a.itch.io/b","title":"B"}"#
         let info = try JSONDecoder().decode(GameInfo.self, from: Data(json.utf8))

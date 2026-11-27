@@ -216,7 +216,14 @@ enum SeedData {
                                        developer: "Lantern Works", description: "A fishing town, a lighthouse keeper and the summer the lights went out. Three routes, five endings.",
                                        tags: ["Visual Novel", "Mystery", "Romance"])
                 }
-                model.update(model.games[1].id) { $0.labels = ["Short"] }
+                model.update(model.games[1].id) {
+                    $0.labels = ["Short"]
+                    // S-047: its F95zone thread offers a walkthrough mod.
+                    let thread = "https://f95zone.to/threads/moonlit-letters.4242/"
+                    $0.watch = UpdateWatch(page: thread)
+                    $0.threadMods = ThreadModsCheck(page: thread, mods: [ThreadMod(name: "Moonlit Letters Walkthrough Mod", url: "https://f95zone.to/masked/mega.nz/2/abc"),
+                                                                         ThreadMod(name: "Walkthrough Mod by Sam", url: "https://f95zone.to/threads/moonlit-letters-wt-mod.5151/")])
+                }
             }
             // A 2:3 portrait like VNDB's covers, so snapshots show how one is framed.
             let portrait = NSImage(size: NSSize(width: 600, height: 900), flipped: false) { rect in

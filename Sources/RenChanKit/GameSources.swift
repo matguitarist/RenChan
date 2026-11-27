@@ -29,6 +29,8 @@ public struct GameInfo: Codable, Hashable, Sendable {
     public var screenshots: [String]
     /// The newest version the page names (F95zone's title), when it names one.
     public var version: String?
+    /// Walkthrough mods an F95zone thread links to (S-047).
+    public var mods: [ThreadMod] = []
 
     public init(source: Source, page: String, title: String, developer: String? = nil, released: String? = nil,
                 description: String? = nil, imageURL: String? = nil, tags: [String] = [], screenshots: [String] = [],
@@ -57,6 +59,7 @@ public struct GameInfo: Codable, Hashable, Sendable {
         tags = try c.decodeIfPresent([String].self, forKey: .tags) ?? []
         screenshots = try c.decodeIfPresent([String].self, forKey: .screenshots) ?? []
         version = try c.decodeIfPresent(String.self, forKey: .version)
+        mods = try c.decodeIfPresent([ThreadMod].self, forKey: .mods) ?? []
     }
 
     public var pageURL: URL? { URL(string: page) }
@@ -328,10 +331,11 @@ public enum F95Thread {
         var image = post.flatMap { HTMLText.first(#"<img[^>]+(?:data-src|src)="(https://attachments\.f95zone\.to/[^"]+)""#, in: $0) }
         if image == nil, let og = HTMLText.meta("og:image", in: html), !og.contains("/assets/") { image = og }
         let tags = HTMLText.all(#"<a[^>]+class="tagItem"[^>]*>([^<]+)<"#, in: html).map { HTMLText.entities($0).trimmingCharacters(in: .whitespacesAndNewlines) }
-        let info = GameInfo(source: .f95zone, page: page.absoluteString, title: name,
+        var info = GameInfo(source: .f95zone, page: page.absoluteString, title: name,
                             developer: developer ?? field("Developer", in: postText),
                             released: field("Release Date", in: postText),
                             description: overview(postText), imageURL: image, tags: tags, version: version)
+        info.mods = post.map(walkthroughMods(inPost:)) ?? []
         return (info, post.flatMap(changelog))
     }
 

@@ -362,6 +362,22 @@ extension SelfTest {
             model.remove(added.id)
         }
 
+        // S-047 Walkthrough mods from the linked F95zone thread (offline: the thread's details are given)
+        if let game = model.game(first.id) {
+            let savedInfo = game.info, savedWatch = game.watch, savedMods = game.threadMods
+            var info = GameInfo(source: .f95zone, page: "https://f95zone.to/threads/the-question.123/", title: "The Question")
+            info.mods = [ThreadMod(name: "Walkthrough Mod", url: "https://f95zone.to/masked/mega.nz/2/abc")]
+            model.update(first.id) { $0.watch = nil }
+            model.apply(info, changelog: nil, to: first.id)
+            let after = model.game(first.id)
+            check("S-047 a linked thread's walkthrough mods are kept with the game and offered for its thread",
+                  after?.f95Thread?.absoluteString == info.page && after?.threadMods?.page == info.page
+                  && after?.threadMods?.mods.map(\.host) == ["mega.nz"])
+            model.checkThreadModsIfNew(first.id)
+            check("S-047 a test run never reads F95zone", !model.checkingThreadMods.contains(first.id))
+            model.update(first.id) { $0.info = savedInfo; $0.watch = savedWatch; $0.threadMods = savedMods }
+        }
+
         // S-044 Game's Walkthrough only for games that ship one
         let hinted = Fixtures.game("Hinted", in: shelf, files: ["renpy/__init__.py": "", "game/options.rpy": "default walkthrough_on = False\n"])
         if let added = model.addFolder(hinted), let plain = model.game(first.id) {

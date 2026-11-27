@@ -30,6 +30,7 @@ struct ModsSection: View {
                                              : "Modded play keeps its own saves; yours are backed up before the first modded launch.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            if let thread = game.f95Thread { ThreadModsRows(game: game, thread: thread) }
             HStack {
                 Button("Add Mod…") { model.addModWithPanel(to: game.id) }
                     .help("Add a mod or walkthrough to this game: a zip, a folder, or .rpy, .rpyc or .rpa files")
@@ -74,5 +75,49 @@ struct ModsSection: View {
             Divider()
             Button("Remove from This Game") { model.removeMod(mod.id, from: game.id) }
         }
+    }
+}
+
+/// Walkthrough mods the game's linked F95zone thread offers (S-047). The download sites need a browser, so each
+/// opens there; the person drops the download on Mods.
+struct ThreadModsRows: View {
+    @Environment(AppModel.self) private var model
+    let game: Game
+    let thread: URL
+
+    var body: some View {
+        let check = game.threadMods?.page == thread.absoluteString ? game.threadMods : nil
+        let checking = model.checkingThreadMods.contains(game.id)
+        ForEach(check?.mods ?? []) { mod in
+            LabeledContent {
+                Button("Open") { model.openThreadLink(mod.url) }
+                    .help("Open the download page in your browser. Then drop the mod here.")
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: mod.name)
+                    Text("From the F95zone thread · \(mod.host)").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        if let check, !check.mods.isEmpty {
+            Text("Download a walkthrough mod in your browser, then drop it here.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        if check?.loginWall == true {
+            Text("The F95zone thread needs a login, so RenChan can't read its mods. Open it to find a walkthrough mod, then drop the download here.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        } else if let check, check.mods.isEmpty {
+            Text("The F95zone thread names no walkthrough mod.").font(.caption).foregroundStyle(.secondary)
+        }
+        HStack(spacing: Space.sm) {
+            if check?.loginWall == true {
+                Button("Open Thread") { model.openThreadLink(thread.absoluteString) }
+            }
+            Button(check == nil ? "Look for Walkthrough Mods" : "Look Again") { Task { await model.checkThreadMods(game.id) } }
+                .disabled(checking)
+                .help("Read the game’s F95zone thread for walkthrough mods. RenChan reads only this thread and never searches the site.")
+            if checking { ProgressView().controlSize(.small) }
+        }
+        .task(id: thread) { model.checkThreadModsIfNew(game.id) }
     }
 }

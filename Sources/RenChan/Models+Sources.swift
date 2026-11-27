@@ -95,6 +95,8 @@ extension AppModel {
     func apply(_ info: GameInfo, changelog: String?, to id: Game.ID) {
         update(id) { game in
             game.info = info
+            // S-047: the walkthrough mods a thread links to come with its details.
+            if info.source == .f95zone { game.threadMods = ThreadModsCheck(page: info.page, mods: info.mods) }
             if let changelog, info.source == .f95zone, game.watch?.page == info.page {
                 game.watch?.changelog = Changelog(version: info.version, text: changelog, page: info.page)
             }

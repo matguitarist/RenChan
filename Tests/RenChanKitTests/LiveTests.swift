@@ -343,6 +343,12 @@ struct Live {
         }
     }
 
+    /// S-047: a thread open to visitors is read with its walkthrough mods; an adult one says it needs a login (above).
+    @Test func aRealF95zoneThreadIsReadForMods() async throws {
+        let found = try await GameSources.info(for: URL(string: "https://f95zone.to/threads/32469/")!, userAgent: "RenChan/live-test (macOS)").info
+        #expect(!found.title.isEmpty && found.mods.allSatisfy { URL(string: $0.url) != nil }, "\(found.title) \(found.mods)")
+    }
+
     @Test func aRealItchPageShowsAVersion() async throws {
         let version = try await PageVersion.fetch(URL(string: "https://caribdis.itch.io/eternum")!, userAgent: "RenChan-tests")
         #expect(VersionOrder.compare(version, "0.9") != .orderedAscending, "\(version)")

@@ -34,8 +34,8 @@ enum Snapshot {
             })
             await run.shoot("game-language", show: { model.selection = model.games.first { $0.title == "The Question" }?.id; model.showInspector = true; model.inspectorScroll = "language" },
                         hide: { model.inspectorScroll = nil; model.selection = model.games.first?.id })
-            await run.shoot("game-mods", show: { model.selection = model.games.count > 1 ? model.games[1].id : nil; model.showInspector = true },
-                        hide: { model.selection = model.games.first?.id })
+            await run.shoot("game-mods", show: { model.selection = model.games.count > 1 ? model.games[1].id : nil; model.showInspector = true; model.inspectorScroll = "mods" },
+                        hide: { model.inspectorScroll = nil; model.selection = model.games.first?.id })
             // Windows of their own: opened, shot in light and dark, closed.
             @MainActor func shootWindow(_ name: String, after wait: Duration, open: @MainActor () -> Void,
                                         find: @MainActor () -> NSWindow?) async {

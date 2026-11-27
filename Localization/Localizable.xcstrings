@@ -1461,6 +1461,16 @@
         }
       }
     },
+    "Download a walkthrough mod in your browser, then drop it here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargez un mod de soluce dans votre navigateur, puis déposez-le ici."
+          }
+        }
+      }
+    },
     "Download it from one of these pages, then drop it on RenChan. It gets these details when you add it.": {
       "localizations": {
         "fr": {
@@ -1857,6 +1867,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Depuis renpy.org, une seule fois. Tous les jeux qui tournent sur Ren’Py %@ l’utilisent."
+          }
+        }
+      }
+    },
+    "From the F95zone thread · %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du fil F95zone · %@"
           }
         }
       }
@@ -2261,12 +2281,32 @@
         }
       }
     },
+    "Look Again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher de nouveau"
+          }
+        }
+      }
+    },
     "Look Here": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Chercher ici"
+          }
+        }
+      }
+    },
+    "Look for Walkthrough Mods": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher des mods de soluce"
           }
         }
       }
@@ -2971,6 +3011,16 @@
         }
       }
     },
+    "Open Thread": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le fil"
+          }
+        }
+      }
+    },
     "Open on %@": {
       "localizations": {
         "fr": {
@@ -2997,6 +3047,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir la page"
+          }
+        }
+      }
+    },
+    "Open the download page in your browser. Then drop the mod here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page de téléchargement dans votre navigateur. Déposez ensuite le mod ici."
           }
         }
       }
@@ -3417,6 +3477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Note"
+          }
+        }
+      }
+    },
+    "Read the game’s F95zone thread for walkthrough mods. RenChan reads only this thread and never searches the site.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire le fil F95zone du jeu pour y trouver des mods de soluce. RenChan ne lit que ce fil et ne fait jamais de recherche sur le site."
           }
         }
       }
@@ -4727,6 +4797,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tags"
+          }
+        }
+      }
+    },
+    "The F95zone thread names no walkthrough mod.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fil F95zone ne mentionne aucun mod de soluce."
+          }
+        }
+      }
+    },
+    "The F95zone thread needs a login, so RenChan can't read its mods. Open it to find a walkthrough mod, then drop the download here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fil F95zone demande une connexion, donc RenChan ne peut pas lire ses mods. Ouvrez-le pour trouver un mod de soluce, puis déposez le téléchargement ici."
           }
         }
       }

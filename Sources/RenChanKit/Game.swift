@@ -65,10 +65,17 @@ public struct Game: Codable, Identifiable, Hashable, Sendable {
     public var infoChecked: Date?
     /// The game's own walkthrough switch, such as Desirium's `walkthrough`; nil when its scripts have none (S-044).
     public var walkthroughSwitch: String?
+    /// The walkthrough mods the game's F95zone thread links to, from the last time RenChan read it (S-047).
+    public var threadMods: ThreadModsCheck?
     /// The files the scripts were last read from (base folder and version), so an update reads them again.
     public var scriptsChecked: String?
     /// What scriptsChecked holds once the current files were read.
     public var scriptsStamp: String { "\(basePath)|\(gameVersion ?? "")" }
+    /// The F95zone thread RenChan may read for mods: the watched one, else the one its details came from.
+    public var f95Thread: URL? {
+        if let watch, watch.site == .f95zone { return watch.url }
+        return info?.source == .f95zone ? info?.pageURL : nil
+    }
     /// A newer version on the watched page, if any.
     public var newVersion: String? { watch?.news(installed: gameVersion) }
     /// Who made it, from VNDB or the other page.
@@ -131,6 +138,7 @@ public struct Game: Codable, Identifiable, Hashable, Sendable {
         infoChecked = try c.decodeIfPresent(Date.self, forKey: .infoChecked)
         walkthroughSwitch = try c.decodeIfPresent(String.self, forKey: .walkthroughSwitch)
         scriptsChecked = try c.decodeIfPresent(String.self, forKey: .scriptsChecked)
+        threadMods = try c.decodeIfPresent(ThreadModsCheck.self, forKey: .threadMods)
     }
 
     public var baseURL: URL { URL(fileURLWithPath: basePath, isDirectory: true) }

@@ -45,7 +45,7 @@ struct GameDetails: View {
             }
             FilterSection(game: game)
             WalkthroughsSection(game: game)
-            ModsSection(game: game)
+            ModsSection(game: game).id("mods")
             Section("Saves") {
                 LabeledContent("Folder") {
                     if game.saveDirectory != nil {

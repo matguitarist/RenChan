@@ -96,6 +96,8 @@ final class AppModel {
     /// Tidying titles and covers and looking up details, one game at a time (S-043).
     @ObservationIgnored var lookupTask: Task<Void, Never>?
     @ObservationIgnored var scriptsTask: Task<Void, Never>?
+    /// Games whose F95zone thread is being read for mods (S-047).
+    var checkingThreadMods: Set<Game.ID> = []
     /// Writes library.json a moment after the last change, off the main thread: a big library takes tens of
     /// milliseconds to encode, and a play session or a check of watched pages changes it several times in a row.
     @ObservationIgnored private var librarySaver: DebouncedSaver<[Game]>?
