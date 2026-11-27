@@ -51,6 +51,16 @@
         }
       }
     },
+    "%@ can't be reached. Check your connection and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est injoignable. Vérifiez votre connexion et réessayez."
+          }
+        }
+      }
+    },
     "%@ has no Ren'Py files (.rpy, .rpyc or .rpa), so it can't change the game.": {
       "localizations": {
         "fr": {
@@ -677,6 +687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher aussi les images de l’interface du jeu : boutons, cadres et menus"
+          }
+        }
+      }
+    },
+    "Any Developer": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les développeurs"
           }
         }
       }
@@ -1581,6 +1601,26 @@
         }
       }
     },
+    "Find Details": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouver les détails"
+          }
+        }
+      }
+    },
+    "Find Details…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouver les détails…"
+          }
+        }
+      }
+    },
     "Find Games on This Mac": {
       "localizations": {
         "fr": {
@@ -1847,6 +1887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obtenir"
+          }
+        }
+      }
+    },
+    "Get the cover, developer and description from VNDB, itch.io, Steam or an F95zone thread you link.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenez la couverture, le développeur et la description depuis VNDB, itch.io, Steam ou un fil F95zone que vous liez."
           }
         }
       }
@@ -2551,6 +2601,16 @@
         }
       }
     },
+    "No Match on VNDB": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun résultat sur VNDB"
+          }
+        }
+      }
+    },
     "No New Games Found": {
       "localizations": {
         "fr": {
@@ -2617,6 +2677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune page de téléchargement sur VNDB"
+          }
+        }
+      }
+    },
+    "No games on %@ match “%@”. Try another title, or paste a link below.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun jeu sur %@ ne correspond à « %@ ». Essayez un autre titre ou collez un lien ci-dessous."
           }
         }
       }
@@ -2811,12 +2881,32 @@
         }
       }
     },
+    "Open on %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir sur %@"
+          }
+        }
+      }
+    },
     "Open on VNDB": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir sur VNDB"
+          }
+        }
+      }
+    },
+    "Open the Page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page"
           }
         }
       }
@@ -2837,6 +2927,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir, vérifier ou ne plus suivre cette page"
+          }
+        }
+      }
+    },
+    "Or paste a link to its itch.io, Steam or F95zone page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou collez un lien vers sa page itch.io, Steam ou F95zone"
           }
         }
       }
@@ -2897,6 +2997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Payant"
+          }
+        }
+      }
+    },
+    "Paste a link to the game's itch.io page, Steam store page or F95zone thread.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez un lien vers la page itch.io du jeu, sa page Steam ou son fil F95zone."
           }
         }
       }
@@ -3231,6 +3341,16 @@
         }
       }
     },
+    "Reading the page…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture de la page…"
+          }
+        }
+      }
+    },
     "Reading the persistent data with Ren'Py…": {
       "localizations": {
         "fr": {
@@ -3261,12 +3381,32 @@
         }
       }
     },
+    "Refresh from %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser depuis %@"
+          }
+        }
+      }
+    },
     "Refresh from VNDB": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Actualiser depuis VNDB"
+          }
+        }
+      }
+    },
+    "Refresh or remove the details": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser ou retirer les détails"
           }
         }
       }
@@ -3317,6 +3457,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer Ren’Py %@ ?"
+          }
+        }
+      }
+    },
+    "Remove These Details": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer ces détails"
           }
         }
       }
@@ -3681,6 +3831,16 @@
         }
       }
     },
+    "RenChan found no game on this page.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RenChan n'a trouvé aucun jeu sur cette page."
+          }
+        }
+      }
+    },
     "RenChan is writing to %@'s saves. Play it once that's done.": {
       "localizations": {
         "fr": {
@@ -4031,6 +4191,16 @@
         }
       }
     },
+    "Search": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher"
+          }
+        }
+      }
+    },
     "Search Games": {
       "localizations": {
         "fr": {
@@ -4047,6 +4217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher des images"
+          }
+        }
+      }
+    },
+    "Search Steam": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher sur Steam"
           }
         }
       }
@@ -4071,12 +4251,42 @@
         }
       }
     },
+    "Search VNDB, itch.io or Steam for this game, or paste a link (Shift-Command-D)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher ce jeu sur VNDB, itch.io ou Steam, ou coller un lien (Maj-Commande-D)"
+          }
+        }
+      }
+    },
     "Search Variables": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher des variables"
+          }
+        }
+      }
+    },
+    "Search itch.io": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher sur itch.io"
+          }
+        }
+      }
+    },
+    "Search itch.io or Steam, or paste a link to the game's page below.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cherchez sur itch.io ou Steam, ou collez un lien vers la page du jeu ci-dessous."
           }
         }
       }
@@ -4137,6 +4347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Netteté"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher"
           }
         }
       }
@@ -4221,6 +4441,16 @@
         }
       }
     },
+    "Show only games by %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher seulement les jeux de %@"
+          }
+        }
+      }
+    },
     "Show only games with a Ren'Py release": {
       "localizations": {
         "fr": {
@@ -4237,6 +4467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "N’afficher que les jeux avec un statut, une note ou une étiquette"
+          }
+        }
+      }
+    },
+    "Show only games with a status, rating, developer, tag or label": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher seulement les jeux avec un statut, une note, un développeur, un tag ou une étiquette"
           }
         }
       }
@@ -4361,6 +4601,16 @@
         }
       }
     },
+    "Tags": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags"
+          }
+        }
+      }
+    },
     "The Ren'Py this game plays on. Automatic is RenChan's pick; another one downloads the first time you play.": {
       "localizations": {
         "fr": {
@@ -4471,6 +4721,16 @@
         }
       }
     },
+    "The page can't be reached. Check your connection and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page est injoignable. Vérifiez votre connexion et réessayez."
+          }
+        }
+      }
+    },
     "The page is gone.": {
       "localizations": {
         "fr": {
@@ -4487,6 +4747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La page demande une connexion."
+          }
+        }
+      }
+    },
+    "The page needs a login. RenChan can't read it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page demande une connexion. RenChan ne peut pas la lire."
           }
         }
       }
@@ -4951,6 +5221,16 @@
         }
       }
     },
+    "Use Link": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser le lien"
+          }
+        }
+      }
+    },
     "Use This Game": {
       "localizations": {
         "fr": {
@@ -5131,12 +5411,42 @@
         }
       }
     },
+    "What changed in this version, from the game's page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui a changé dans cette version, selon la page du jeu"
+          }
+        }
+      }
+    },
     "What the game remembers across every save: unlocked galleries, endings seen, and its own settings.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ce que le jeu retient d’une sauvegarde à l’autre : galeries débloquées, fins vues et ses propres réglages."
+          }
+        }
+      }
+    },
+    "What's New": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés"
+          }
+        }
+      }
+    },
+    "What's New in %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés de %@"
           }
         }
       }

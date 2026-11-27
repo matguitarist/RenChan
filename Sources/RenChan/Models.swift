@@ -93,6 +93,8 @@ final class AppModel {
     /// Games whose watched page is being read now (S-033).
     var checkingVersions: Set<Game.ID> = []
     @ObservationIgnored var watchTask: Task<Void, Never>?
+    /// Tidying titles and covers and looking up details, one game at a time (S-043).
+    @ObservationIgnored var lookupTask: Task<Void, Never>?
     /// Writes library.json a moment after the last change, off the main thread: a big library takes tens of
     /// milliseconds to encode, and a play session or a check of watched pages changes it several times in a row.
     @ObservationIgnored private var librarySaver: DebouncedSaver<[Game]>?
@@ -129,6 +131,7 @@ final class AppModel {
         loadLibrary()
         recoverSessions()
         startWatchChecks()
+        lookUpNewDetails()
         customFilters = CustomFilters.list(in: Store.filtersFolder)
         mods = ModLibrary.load(Store.modsFolder)
         if !OpenQueue.pending.isEmpty {
@@ -153,7 +156,7 @@ final class AppModel {
     /// The library after search, filter and sort.
     var shownGames: [Game] {
         let query = search.trimmingCharacters(in: .whitespaces)
-        let found = games.filter { (query.isEmpty || $0.title.localizedStandardContains(query)) && filter.matches($0) }
+        let found = games.filter { (query.isEmpty || $0.title.localizedStandardContains(query) || $0.developer?.localizedStandardContains(query) == true) && filter.matches($0) }
         switch sort {
         case .title: return found.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         case .added: return found.sorted { $0.added > $1.added }

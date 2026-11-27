@@ -85,7 +85,7 @@ struct RenChanApp: App {
                     .disabled(menu.selection == nil || menu.selectionPlaying)
                 Button("Check All for New Versions") { model.checkForNewVersions(force: true) }
                     .keyboardShortcut("k", modifiers: [.command, .shift])
-                Button("Find on VNDB…") { if let id = menu.selection { model.findOnVNDB(id) } }
+                Button("Find Details…") { if let id = menu.selection { model.findOnVNDB(id) } }
                     .keyboardShortcut("d", modifiers: [.command, .shift])
                     .disabled(menu.selection == nil)
                 Divider()

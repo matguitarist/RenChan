@@ -34,7 +34,8 @@ import Testing
     #expect(GameLocator.title(base: base, source: base) == "The Question")
     #expect(GameLocator.saveDirectory(base: base) == "the_question-7")
     let bare = Fixture.game(at: Fixture.folder().appending(path: "My_Game-1.2-pc"))
-    #expect(GameLocator.title(base: bare, source: bare) == "My Game 1.2")
+    #expect(GameLocator.title(base: bare, source: bare) == "My Game")
+    #expect(GameLocator.folderTitle(base: bare, source: bare) == "My Game 1.2")
 }
 
 /// An expired itch.io link saves a 118-byte XML error page under the zip's name.

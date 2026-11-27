@@ -152,15 +152,7 @@ public enum VNDB {
     /// True when a game added from a folder or zip is plausibly the VNDB entry it came from:
     /// one title, letters and digits only and version numbers dropped, contains the other.
     public static func plausible(_ gameTitle: String, matches info: VNDBInfo) -> Bool {
-        func words(_ text: String) -> String {
-            text.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-                .filter { word in !word.allSatisfy(\.isNumber) && !(word.first == "v" && word.dropFirst().allSatisfy(\.isNumber) && word.count > 1) }
-                .joined()
-        }
-        let game = words(gameTitle)
-        let candidates = [info.title, info.originalTitle].compactMap { $0 }.map(words).filter { !$0.isEmpty }
-        guard !game.isEmpty else { return false }
-        return candidates.contains { game.contains($0) || $0.contains(game) }
+        TitleMatch.plausible(gameTitle, [info.title, info.originalTitle].compactMap { $0 })
     }
 
     /// Reads VNDB's answer.

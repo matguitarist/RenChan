@@ -326,6 +326,23 @@ struct Live {
     }
 
     /// S-033: a real itch.io page gives a version.
+    /// S-043: a real itch.io page and a real Steam page give their details.
+    @Test func realItchAndSteamPagesGiveDetails() async throws {
+        let ua = "RenChan/live-test (macOS)"
+        let itch = try await GameSources.info(for: URL(string: "https://cosy-creator.itch.io/cosy-cafe")!, userAgent: ua).info
+        #expect(itch.title == "Cosy Cafe" && itch.developer == "Cosy Creator" && !itch.tags.isEmpty && itch.imageURL != nil && itch.description != nil)
+        let log = try await GameSources.itchChangelog(page: URL(string: "https://cosy-creator.itch.io/cosy-cafe")!, version: nil, userAgent: ua)
+        #expect(log?.text.isEmpty == false)
+        let found = try await GameSources.searchSteam("Eternum", userAgent: ua)
+        let appID = try #require(found.first.flatMap { $0.pageURL }.flatMap(SteamSearch.appID))
+        let steam = try await GameSources.steam(appID: appID, userAgent: ua)
+        #expect(steam.title.contains("Eternum") && steam.developer != nil && steam.imageURL != nil)
+        // F95zone shows its login page to visitors; RenChan says so instead of reading it.
+        await #expect(throws: GameSources.Failure.loginWall) {
+            _ = try await GameSources.info(for: URL(string: "https://f95zone.to/threads/59861/")!, userAgent: ua)
+        }
+    }
+
     @Test func aRealItchPageShowsAVersion() async throws {
         let version = try await PageVersion.fetch(URL(string: "https://caribdis.itch.io/eternum")!, userAgent: "RenChan-tests")
         #expect(VersionOrder.compare(version, "0.9") != .orderedAscending, "\(version)")

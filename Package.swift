@@ -20,6 +20,8 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.2.0"),
         // The self-test's and snapshots' plumbing (the /tmp guard, PASS and FAIL lines, captures), shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.2.0"),
+        // Steam's store details and pictures, shared by my apps that touch Steam.
+        .package(url: "https://github.com/matguitarist/SteamKit", from: "0.1.0"),
     ],
     targets: [
         // Ren'Py detection, runtimes, launching and mods, with no SwiftUI, so tests run without the app.
@@ -28,7 +30,8 @@ let package = Package(
                                                   .product(name: "ProcessKit", package: "ProcessKit"),
                                                   .product(name: "ArchiveKit", package: "ArchiveKit"),
                                                   .product(name: "DownloadKit", package: "DownloadKit"),
-                                                  .product(name: "FileKit", package: "FileKit")]),
+                                                  .product(name: "FileKit", package: "FileKit"),
+                                                  .product(name: "SteamKit", package: "SteamKit")]),
         .executableTarget(
             name: "RenChan",
             dependencies: ["RenChanKit", .product(name: "Sparkle", package: "Sparkle"),

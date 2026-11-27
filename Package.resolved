@@ -1,5 +1,5 @@
 {
-  "originHash" : "c2798899660e2b2fcd04e49145e306777d2899588e6998b57cd36590877c6ed1",
+  "originHash" : "b02d5e8b8142df3bb0cb3466b0b668bcb9771896b5c3d07a0f2a537095cb02c8",
   "pins" : [
     {
       "identity" : "apptestkit",
@@ -71,6 +71,15 @@
       "state" : {
         "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
         "version" : "2.10.1"
+      }
+    },
+    {
+      "identity" : "steamkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/SteamKit",
+      "state" : {
+        "revision" : "84fe7c69356eb43e6d6ba87a7fe8357d4ca8d18d",
+        "version" : "0.1.0"
       }
     }
   ],

@@ -55,9 +55,15 @@ public enum GameLocator {
         throw .noScripts
     }
 
-    /// config.name from options.rpy, else the folder's name without "-pc", "-mac" and the like.
+    /// The game's own name (config.name, from its files, Mac app or compiled scripts), else its folder's
+    /// name tidied: no version, no "-pc", words split and capitalized.
     public static func title(base: URL, source: URL) -> String {
-        if let options = optionsText(base), let name = define("config.name", in: options) { return name }
+        GameItself.name(base: base) ?? GameTitle.tidy(folderTitle(base: base, source: source))
+    }
+
+    /// The folder's name without "-pc", "-mac" and the like: what RenChan named games before 0.11, so
+    /// titles it made then can be told from ones the person typed.
+    public static func folderTitle(base: URL, source: URL) -> String {
         // "Game-1.2-pc" has no extension to drop; only .app and .zip do.
         let named = ["app", "zip"].contains(source.pathExtension.lowercased()) ? source.deletingPathExtension() : source
         var name = named.lastPathComponent

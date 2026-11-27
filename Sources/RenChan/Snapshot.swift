@@ -100,6 +100,13 @@ enum Snapshot {
                     VNDBInfo(id: "v19376", title: "The Question: The Tease", originalTitle: "ザ・クエスチョン", developer: "Forestmaster Games", released: "2012-10-16"),
                 ], selection: "v3625", searched: true)
             }, hide: { model.vndbSearch = nil })
+            await run.shoot("find-details-none", window: { WindowShot.mainWindow()?.attachedSheet }, show: {
+                model.vndbSearch = VNDBSearch(game: saved.first?.id ?? UUID(), query: "Echoes of Allure", searched: true)
+            }, hide: { model.vndbSearch = nil })
+            await run.shoot("game-other-details", show: {
+                model.selection = model.games.first { $0.info != nil }?.id; model.showInspector = true; model.inspectorScroll = "details"
+            }, hide: { model.inspectorScroll = nil; model.selection = saved.first?.id })
+            await run.shoot("library-by-developer", show: { model.filter = LibraryFilter(developer: "Lantern Works") }, hide: { model.filter = LibraryFilter() })
             await run.shoot("whats-new", window: { WindowShot.mainWindow()?.attachedSheet },
                             show: { WhatsNewState.shared.shown = .sample }, hide: { WhatsNewState.shared.shown = nil })
             await run.shootSettings(tabs: SettingsTab.allCases.map(\.rawValue), open: { openSettings() },

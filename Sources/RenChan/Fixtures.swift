@@ -201,7 +201,13 @@ enum SeedData {
                     $0.gameVersion = "1.0"
                     var watch = UpdateWatch(page: "https://lanternworks.itch.io/harbor-lights")
                     watch.record(version: "1.1", error: nil, at: .now.addingTimeInterval(-7200))
+                    // S-043: what changed, from its devlog, and its itch.io details.
+                    watch.changelog = Changelog(version: "1.1", text: "1.1 Public Release\n\n• A new epilogue at the lighthouse\n• The gallery shows every ending\n• Fixed the save screen on small windows",
+                                                page: "https://lanternworks.itch.io/harbor-lights/devlog/1/11-public-release")
                     $0.watch = watch
+                    $0.info = GameInfo(source: .itch, page: "https://lanternworks.itch.io/harbor-lights", title: "Harbor Lights",
+                                       developer: "Lantern Works", description: "A fishing town, a lighthouse keeper and the summer the lights went out. Three routes, five endings.",
+                                       tags: ["Visual Novel", "Mystery", "Romance"])
                 }
                 model.update(model.games[1].id) { $0.labels = ["Short"] }
             }

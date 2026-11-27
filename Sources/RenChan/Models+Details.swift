@@ -15,13 +15,20 @@ struct VNDBSearch: Identifiable, Equatable {
     /// Set after a search, so "no results" shows only once one ran.
     var searched = false
     var error: String?
+    /// Where it looks (S-043); results from itch.io and Steam, by page.
+    var source: DetailsSource = .vndb
+    var others: [GameInfo] = []
+    var otherSelection: String?
+    /// A pasted itch.io, Steam or F95zone link, and whether its page is being read.
+    var link = ""
+    var linking = false
 }
 
 /// Details and covers from VNDB, and covers the person chooses (S-010).
 extension AppModel {
     func findOnVNDB(_ id: Game.ID) {
         guard let game = game(id) else { return }
-        vndbSearch = VNDBSearch(game: id, query: game.vndb?.title ?? game.title)
+        vndbSearch = VNDBSearch(game: id, query: game.vndb?.title ?? game.info?.title ?? game.title)
         runVNDBSearch()
     }
 

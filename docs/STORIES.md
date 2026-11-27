@@ -522,6 +522,60 @@ Acceptance:
 - Eden (8.5.3, a temp clone): 13,127 pictures in 176 folders listed in 2.4 s, 13,125 of them inside cache.rpa; sampled ones read as WebP (2026-11-23).
 Status: done
 
+### S-043 Details for games VNDB doesn't know
+As the user, every game in my library has a clean title, a cover, and details, even when VNDB doesn't know it.
+Screens: library, inspector › Details, Find Details sheet, inspector › Files › Watch
+Depends: S-010, S-033
+UX:
+- The game itself, offline: its own name (`config.name` in options.rpy, the Mac app's Info.plist, or the compiled options.rpyc, even inside an .rpa archive) and a cover from its main menu picture, also read from its archives. Flat template backgrounds and soft gradients are skipped for a menu, cover or title picture with detail.
+- Titles made from folder names are tidied once: no version ("echoes of allure 10.0.3" → "Echoes of Allure"), CamelCase split ("CityDevilRestart" → "City Devil Restart"), all-lowercase capitalized. A title the person typed is never touched.
+- After a game is added (and once for older games): its watched itch.io page or F95zone thread, then an exact title match on VNDB, itch.io, then Steam. Steam goes through SteamKit (store details, portrait cover).
+- Game › Find Details… (⇧⌘D), was Find on VNDB…: VNDB · itch.io · Steam tabs, and "Or paste a link to its itch.io, Steam or F95zone page" → Use Link. No match on VNDB says so, with Search itch.io and Search Steam.
+- F95zone is opt-in: RenChan reads only a thread the person linked (watch page or pasted link) and never searches the site. F95zone shows a login page to visitors, so RenChan says "The page needs a login. RenChan can't read it." instead.
+- Details: Developer (click to show only their games), Tags, description, Open on itch.io, Refresh, Remove These Details.
+- A new version on a watched page fetches its changelog: the itch.io devlog post naming the version (else the newest), or the thread's Changelog spoiler. Files › What's New in 1.1 › Show.
+- Filter: Developer and Tags (the 20 most common); search matches developers.
+Limits found:
+- itch.io search hides adult games from visitors, so they match only by a watched or pasted page.
+- Steam's search knows few adult Ren'Py games.
+Acceptance:
+- [live] A real itch.io page gives title, author, tags, cover and description, and a devlog post; a real Steam page gives details and a cover; an F95zone thread reports its login wall.
+- [unit] RPA-3.0 index and file bytes, config.name in a compiled script, Info.plist name, flat pictures refused, title tidying, itch page, search and devlog, Steam search and details, F95 thread title, overview, tags and changelog.
+- [self] Folder names are tidied, old raw titles once, typed titles never; developer and tag filters and search; a link to another site is refused; Remove These Details.
+- Echoes of Allure, CityDevil Restart, DESIRIUM (temp copies): names from their options.rpyc and Info.plist; Echoes' and Desirium's covers come from their archives (2026-11-27).
+- Snapshots: find-details-none, game-other-details, library-by-developer, light and dark, English and French.
+Status: done
+
+## M10 Unlock with less fuss (next)
+
+### S-044 Game's Walkthrough only when the game has one
+As the user, I see the Game's Walkthrough switch only for games that ship a walkthrough mode, such as CityDevil Restart, Desirium and Echoes of Allure.
+Depends: S-040
+UX:
+- The switch shows when the scripts define a bool named like `walkthrough`, `walkthrough_on` or `*_walkthrough_enabled` (read from the compiled scripts in the archives, as S-043 reads config.name).
+Status: todo
+
+### S-045 Suggest the chapter value
+As the user, I see a suggested value for chapter counters (Echoes' `highest_chapter_completed`) in persistent data, so unlocking a chapter gallery doesn't need guessing.
+Depends: S-040
+UX:
+- The highest number the scripts compare the counter against is offered as "Set to 8".
+Status: todo
+
+### S-046 Unlock Everything…
+As the user, one button unlocks a game's images, scenes, replays and unlock lists, with one backup first.
+Depends: S-040
+UX:
+- Saves › persistent data › "Unlock Everything…" → "Unlock 40 images, 90 scenes and 5 list entries?" → one backup, then each step in order.
+Status: todo
+
+### S-047 Walkthrough mods from F95zone threads
+As the user, when a linked F95zone thread names a walkthrough mod, RenChan offers it on the game's Mods page.
+Depends: S-043, S-021
+UX:
+- Only from a thread the person linked; RenChan never searches the site, and a login wall is said as such.
+Status: todo
+
 ## Later
 - Download Windows-only Steam games with SteamCMD.
 - `renchan` CLI and MCP server.

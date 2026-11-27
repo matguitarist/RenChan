@@ -59,8 +59,16 @@ public struct Game: Codable, Identifiable, Hashable, Sendable {
     public var language: String?
     /// Variables pinned to the top of the Saves window, such as money or affection (save and persistent names).
     public var pinnedVariables: [String] = []
+    /// Details from itch.io, Steam or a linked F95zone thread, for games VNDB doesn't know (S-043).
+    public var info: GameInfo?
+    /// When RenChan last looked the game up and tidied its title and cover; nil for one it never did (S-043).
+    public var infoChecked: Date?
     /// A newer version on the watched page, if any.
     public var newVersion: String? { watch?.news(installed: gameVersion) }
+    /// Who made it, from VNDB or the other page.
+    public var developer: String? { vndb?.developer ?? info?.developer }
+    /// The page's tags and genres.
+    public var tags: [String] { info?.tags ?? [] }
     public var hasModsOn: Bool { mods.contains(where: \.enabled) }
 
     public init(id: UUID = UUID(), title: String, sourcePath: String, kind: SourceKind, basePath: String,
@@ -113,6 +121,8 @@ public struct Game: Codable, Identifiable, Hashable, Sendable {
         watch = try c.decodeIfPresent(UpdateWatch.self, forKey: .watch)
         language = try c.decodeIfPresent(String.self, forKey: .language)
         pinnedVariables = try c.decodeIfPresent([String].self, forKey: .pinnedVariables) ?? []
+        info = try c.decodeIfPresent(GameInfo.self, forKey: .info)
+        infoChecked = try c.decodeIfPresent(Date.self, forKey: .infoChecked)
     }
 
     public var baseURL: URL { URL(fileURLWithPath: basePath, isDirectory: true) }

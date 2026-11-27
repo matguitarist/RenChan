@@ -89,6 +89,8 @@ public struct UpdateWatch: Codable, Hashable, Sendable {
     /// The version a notification was already posted for.
     public var notified: String?
     public var error: String?
+    /// What changed in the newest version, from the itch.io devlog or the F95zone thread (S-043).
+    public var changelog: Changelog?
 
     public init(page: String) { self.page = page }
 

@@ -76,6 +76,7 @@ extension AppModel {
         do {
             let version = try await PageVersion.fetch(url, userAgent: "RenChan/\(app) (macOS; +https://github.com/matguitarist/RenChan)")
             update(id) { $0.watch?.record(version: version, error: nil) }
+            await fetchChangelog(id)
         } catch {
             let text = Self.watchMessage(error)
             update(id) { $0.watch?.record(version: nil, error: text) }
@@ -118,6 +119,7 @@ struct WatchRows: View {
     let game: Game
     @State private var asking = false
     @State private var page = ""
+    @State private var showsChangelog = false
 
     var body: some View {
         LabeledContent("Game Version", value: game.gameVersion ?? String(localized: "Unknown"))
@@ -157,6 +159,13 @@ struct WatchRows: View {
         } message: {
             Text("Paste the game's itch.io page or F95zone thread. RenChan reads its version once a day and tells you when a newer one is out.")
         }
+        if let changelog = game.watch?.changelog {
+            LabeledContent(changelog.version.map { String(localized: "What's New in \($0)") } ?? String(localized: "What's New")) {
+                Button("Show") { showsChangelog = true }
+                    .help("What changed in this version, from the game's page")
+                    .popover(isPresented: $showsChangelog, arrowEdge: .leading) { ChangelogView(changelog: changelog) }
+            }
+        }
     }
 
     private func status(_ watch: UpdateWatch) -> String {
@@ -164,6 +173,27 @@ struct WatchRows: View {
         if let error = watch.error { return String(localized: "Couldn't check: \(error)") }
         if let latest = watch.latest { return String(localized: "Page shows \(latest)") }
         return model.checkingVersions.contains(game.id) ? String(localized: "Checking…") : String(localized: "Not checked yet")
+    }
+}
+
+/// What changed in a version, from the itch.io devlog or the F95zone thread (S-043).
+struct ChangelogView: View {
+    let changelog: Changelog
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            ScrollView {
+                Text(verbatim: changelog.text)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxHeight: 360)
+            if let page = changelog.page.flatMap(URL.init(string:)) {
+                Link("Open the Page", destination: page)
+            }
+        }
+        .padding(Space.lg)
+        .frame(width: 380)
     }
 }
 

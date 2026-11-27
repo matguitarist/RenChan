@@ -183,6 +183,22 @@ struct FilterMenu: View {
                     Text(stars == 5 ? String(localized: "5 Stars") : String(localized: "\(stars) Stars or More")).tag(Int?.some(stars))
                 }
             }
+            let developers = Labels.developers(in: model.games)
+            if !developers.isEmpty {
+                Picker("Developer", selection: $model.filter.developer) {
+                    Text("Any Developer").tag(String?.none)
+                    ForEach(developers, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
+                }
+            }
+            let tags = Labels.commonTags(in: model.games)
+            if !tags.isEmpty {
+                Menu("Tags") {
+                    ForEach(tags, id: \.self) { tag in
+                        Toggle(tag, isOn: Binding(get: { model.filter.tags.contains(tag) },
+                                                  set: { if $0 { model.filter.tags.insert(tag) } else { model.filter.tags.remove(tag) } }))
+                    }
+                }
+            }
             let labels = model.allLabels
             if !labels.isEmpty {
                 Section("Labels") {
@@ -198,7 +214,7 @@ struct FilterMenu: View {
         } label: {
             Label("Filter", systemImage: model.filter.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
         }
-        .help(model.filter.isActive ? "Filters are on: change or clear them" : "Show only games with a status, rating or label")
+        .help(model.filter.isActive ? "Filters are on: change or clear them" : "Show only games with a status, rating, developer, tag or label")
     }
 }
 

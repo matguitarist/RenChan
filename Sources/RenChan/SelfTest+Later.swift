@@ -16,7 +16,7 @@ extension SelfTest {
         let downloaded = model.addFolder(Fixtures.game("Starlit_Harbor-1.2-pc", in: root, files: [:]))
         check("S-028 the game added after Discover is linked to its VNDB entry",
               downloaded.map { model.game($0.id)?.vndb?.id == "v90001" } == true && model.cameFromDiscover == nil)
-        check("S-028 Discover sees it in the library", model.libraryGame(vndb: "v90001")?.title == "Starlit Harbor 1.2")
+        check("S-028 Discover sees it in the library", model.libraryGame(vndb: "v90001")?.title == "Starlit Harbor")
         model.releases["v90001"] = [VNDBRelease(id: "r1", title: "Starlit Harbor", official: true,
                                                 links: [VNDBRelease.Link(label: "Itch.io", url: URL(string: "https://example.itch.io/a")!)]),
                                     VNDBRelease(id: "r2", title: "Fan", official: false,
@@ -42,9 +42,9 @@ extension SelfTest {
         model.findGames(in: [shelf, Store.dataFolder])
         for _ in 0..<50 where model.findGames?.scanning == true { try? await Task.sleep(for: .milliseconds(100)) }
         check("S-030 finds a game folder and a Mac build on this Mac",
-              model.findGames?.found.map(\.title).sorted() == ["Lantern Night 1.0", "Old Letters"], "\(model.findGames?.found.map(\.title) ?? [])")
+              model.findGames?.found.map(\.title).sorted() == ["Lantern Night", "Old Letters"], "\(model.findGames?.found.map(\.title) ?? [])")
         let before030 = model.games.count
-        let lantern = Set(model.findGames?.found.filter { $0.title == "Lantern Night 1.0" }.map(\.url) ?? [])
+        let lantern = Set(model.findGames?.found.filter { $0.title == "Lantern Night" }.map(\.url) ?? [])
         model.findGames?.chosen = lantern
         let adding = Task { await model.addFoundGames() }
         for _ in 0..<50 where model.findGames != nil { await Task.yield() }
@@ -315,6 +315,37 @@ extension SelfTest {
             _ = try? await model.writePersistent(["true_ending": true], of: game, modded: false)
             let sent = (try? String(contentsOf: Store.workingCopy(first.id).appending(path: "renchan_last_changes.json"), encoding: .utf8)) ?? ""
             check("S-040 a persistent change is sent to Ren'Py", sent == #"{"true_ending":true}"#, sent)
+        }
+
+        // S-043 Details from the game itself, itch.io, Steam and F95zone (offline: no page is read in a self-test)
+        let echo = Fixtures.game("echo_garden-0.4.1-pc", in: shelf, files: ["renpy/__init__.py": ""])
+        if let added = model.addFolder(echo) {
+            check("S-043 a game without its own name gets its folder's name tidied", added.title == "Echo Garden", added.title)
+            model.update(added.id) { $0.title = "echo garden 0.4.1" }
+            await model.tidy(added.id)
+            check("S-043 a title RenChan made from the folder before is tidied once", model.game(added.id)?.title == "Echo Garden", model.game(added.id)?.title ?? "")
+            model.update(added.id) { $0.title = "My Garden" }
+            await model.tidy(added.id)
+            check("S-043 a title the person typed stays", model.game(added.id)?.title == "My Garden")
+            model.apply(GameInfo(source: .itch, page: "https://moss.itch.io/echo-garden", title: "Echo Garden", developer: "Moss Studio",
+                                 description: "A garden that answers.", tags: ["Visual Novel", "Mystery"]), changelog: nil, to: added.id)
+            check("S-043 a page's developer and tags are kept", model.game(added.id)?.developer == "Moss Studio" && model.game(added.id)?.tags == ["Visual Novel", "Mystery"])
+            model.filter = LibraryFilter(developer: "moss studio")
+            check("S-043 the library filters by developer", model.shownGames.map(\.id) == [added.id])
+            model.filter = LibraryFilter(tags: ["mystery"])
+            check("S-043 the library filters by tag", model.shownGames.contains { $0.id == added.id } && !model.shownGames.contains { $0.id == first.id })
+            model.filter = LibraryFilter()
+            model.search = "moss"
+            check("S-043 the library search finds a developer", model.shownGames.map(\.id) == [added.id])
+            model.search = ""
+            model.vndbSearch = VNDBSearch(game: added.id, query: "Echo Garden", searched: true)
+            model.vndbSearch?.link = "https://example.com/echo-garden"
+            model.useLink()
+            check("S-043 a link to another site is refused with a message", model.vndbSearch?.error != nil && model.vndbSearch?.linking == false)
+            model.vndbSearch = nil
+            model.removeDetails(added.id)
+            check("S-043 Remove These Details forgets the page", model.game(added.id)?.info == nil)
+            model.remove(added.id)
         }
     }
 }
