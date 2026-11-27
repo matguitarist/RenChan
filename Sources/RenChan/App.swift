@@ -139,6 +139,13 @@ struct RenChanApp: App {
         }
         .defaultSize(width: 900, height: 640)
 
+        Window("Sign In to F95zone", id: F95SignInWindow.id) {
+            F95SignInWindow()
+                .environment(model)
+                .themed()
+        }
+        .defaultSize(width: 560, height: 720)
+
         Settings {
             SettingsView()
                 .environment(model)

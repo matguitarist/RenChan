@@ -362,6 +362,22 @@ extension SelfTest {
             model.remove(added.id)
         }
 
+        // S-048 F95zone sign-in: kept in the (test run's in-memory) Keychain, sent only to f95zone.to
+        do {
+            let saved = model.f95Account
+            let f95 = URL(string: "https://f95zone.to/threads/1/")!, other = URL(string: "https://itch.io/")!
+            model.signInToF95(F95Account(user: "Reader", cookies: [.init(name: "xf_user", value: "1,abc", domain: "f95zone.to", expires: .now.addingTimeInterval(3600))]))
+            let sent = F95Account.cookieStorage.cookies(for: f95)?.map(\.name) ?? []
+            check("S-048 signing in keeps the sign-in and sends it only to F95zone",
+                  F95Account.load(from: AppModel.f95Keychain)?.user == "Reader" && sent.contains("xf_user")
+                  && (HTTPCookieStorage.shared.cookies(for: other) ?? []).allSatisfy { $0.name != "xf_user" }
+                  && F95Account.session(for: other, default: .shared) === URLSession.shared && F95Account.session(for: f95, default: .shared) === F95Account.session)
+            model.signOutOfF95()
+            check("S-048 signing out forgets it", model.f95Account == nil && F95Account.load(from: AppModel.f95Keychain) == nil
+                  && (F95Account.cookieStorage.cookies(for: f95) ?? []).isEmpty)
+            if let saved { model.signInToF95(saved) }
+        }
+
         // S-047 Walkthrough mods from the linked F95zone thread (offline: the thread's details are given)
         if let game = model.game(first.id) {
             let savedInfo = game.info, savedWatch = game.watch, savedMods = game.threadMods

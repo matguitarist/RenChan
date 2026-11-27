@@ -82,6 +82,7 @@ struct ModsSection: View {
 /// opens there; the person drops the download on Mods.
 struct ThreadModsRows: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
     let game: Game
     let thread: URL
 
@@ -104,13 +105,20 @@ struct ThreadModsRows: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         if check?.loginWall == true {
-            Text("The F95zone thread needs a login, so RenChan can't read its mods. Open it to find a walkthrough mod, then drop the download here.")
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Group {
+                if model.f95Account == nil {
+                    Text("The F95zone thread needs a login. Sign in to F95zone so RenChan can read its mods, or open the thread and drop a walkthrough mod you download here.")
+                } else {
+                    Text("F95zone no longer accepts your sign-in. Sign in again so RenChan can read the thread’s mods.")
+                }
+            }
+            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         } else if let check, check.mods.isEmpty {
             Text("The F95zone thread names no walkthrough mod.").font(.caption).foregroundStyle(.secondary)
         }
         HStack(spacing: Space.sm) {
             if check?.loginWall == true {
+                Button(model.f95Account == nil ? "Sign In to F95zone…" : "Sign In Again…") { openWindow(id: F95SignInWindow.id) }
                 Button("Open Thread") { model.openThreadLink(thread.absoluteString) }
             }
             Button(check == nil ? "Look for Walkthrough Mods" : "Look Again") { Task { await model.checkThreadMods(game.id) } }

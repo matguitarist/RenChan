@@ -14,6 +14,7 @@ extension AppModel {
             update(id) { $0.threadMods = ThreadModsCheck(page: thread.absoluteString, mods: found.mods) }
             log.post(.info, "Found \(found.mods.count) walkthrough mods in \(game(id)?.title ?? "")'s F95zone thread", source: "Mods")
         } catch GameSources.Failure.loginWall {
+            if f95Account != nil { f95Expired = true }
             update(id) { $0.threadMods = ThreadModsCheck(page: thread.absoluteString, mods: [], loginWall: true) }
             log.post(.info, "\(game(id)?.title ?? "")'s F95zone thread needs a login; RenChan can't read its mods", source: "Mods")
         } catch {

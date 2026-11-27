@@ -170,9 +170,14 @@ public enum PageVersion {
     public enum Failure: Error, Equatable { case status(Int), noVersion, loginWall }
 
     public static func fetch(_ url: URL, session: URLSession = .shared, userAgent: String) async throws -> String {
+        // S-048: F95zone's version endpoint answers for adult threads too, with no sign-in; the page is the fallback.
+        if UpdateWatch.site(of: url) == .f95zone, let thread = UpdateWatch.threadID(url),
+           let version = try? await F95Versions.version(thread: thread, userAgent: userAgent, session: session) {
+            return version
+        }
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await F95Account.session(for: url, default: session).data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) { throw Failure.status(http.statusCode) }
         let html = String(decoding: data, as: UTF8.self)
         if html.range(of: #"<title[^>]*>\s*Log in"#, options: [.regularExpression, .caseInsensitive]) != nil {

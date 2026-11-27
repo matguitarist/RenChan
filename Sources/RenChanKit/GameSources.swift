@@ -430,7 +430,7 @@ public enum GameSources {
     static func data(_ url: URL, userAgent: String, session: URLSession) async throws -> Data {
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await F95Account.session(for: url, default: session).data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             // F95zone answers 403 with its login page.
             if http.statusCode == 403, String(decoding: data.prefix(20_000), as: UTF8.self).contains("<title>Log in") { throw Failure.loginWall }

@@ -401,6 +401,16 @@
         }
       }
     },
+    "Accounts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptes"
+          }
+        }
+      }
+    },
     "Activity": {
       "localizations": {
         "fr": {
@@ -1607,6 +1617,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les jeux de F95Checker présents sur ce Mac. Chacun suit son fil F95zone pour les nouvelles versions. %lld ne sont pas sur ce Mac et ne sont pas listés."
+          }
+        }
+      }
+    },
+    "F95zone no longer accepts this sign-in.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F95zone n’accepte plus cette connexion."
+          }
+        }
+      }
+    },
+    "F95zone no longer accepts your sign-in. Sign in again so RenChan can read the thread’s mods.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F95zone n’accepte plus votre connexion. Reconnectez-vous pour que RenChan puisse lire les mods du fil."
           }
         }
       }
@@ -2931,6 +2961,16 @@
         }
       }
     },
+    "Not signed in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non connecté"
+          }
+        }
+      }
+    },
     "Notes": {
       "localizations": {
         "fr": {
@@ -3861,6 +3901,16 @@
         }
       }
     },
+    "RenChan couldn't keep the F95zone sign-in: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RenChan n’a pas pu garder la connexion à F95zone : %@"
+          }
+        }
+      }
+    },
     "RenChan couldn't make the mod: %@": {
       "localizations": {
         "fr": {
@@ -4087,6 +4137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "RenChan décompresse le zip dans son propre dossier."
+          }
+        }
+      }
+    },
+    "RenChan uses the sign-in only to read the F95zone threads you link to games: their changelogs and walkthrough mods. It never posts and never searches the site. New versions are checked without it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RenChan utilise la connexion uniquement pour lire les fils F95zone que vous liez à vos jeux : leurs notes de version et leurs mods de soluce. Il ne publie jamais rien et ne fait jamais de recherche sur le site. Les nouvelles versions sont vérifiées sans elle."
           }
         }
       }
@@ -4681,6 +4741,76 @@
         }
       }
     },
+    "Sign In Again…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se reconnecter…"
+          }
+        }
+      }
+    },
+    "Sign In to F95zone": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter à F95zone"
+          }
+        }
+      }
+    },
+    "Sign In to F95zone…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter à F95zone…"
+          }
+        }
+      }
+    },
+    "Sign In…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter…"
+          }
+        }
+      }
+    },
+    "Sign Out": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se déconnecter"
+          }
+        }
+      }
+    },
+    "Sign in on F95zone’s own page. RenChan keeps the sign-in in your Keychain and uses it only to read the threads you link to games.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous sur la page même de F95zone. RenChan garde la connexion dans votre trousseau et ne s’en sert que pour lire les fils que vous liez à vos jeux."
+          }
+        }
+      }
+    },
+    "Signed In As": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté en tant que"
+          }
+        }
+      }
+    },
     "Size": {
       "localizations": {
         "fr": {
@@ -4817,6 +4947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le fil F95zone demande une connexion, donc RenChan ne peut pas lire ses mods. Ouvrez-le pour trouver un mod de soluce, puis déposez le téléchargement ici."
+          }
+        }
+      }
+    },
+    "The F95zone thread needs a login. Sign in to F95zone so RenChan can read its mods, or open the thread and drop a walkthrough mod you download here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fil F95zone demande une connexion. Connectez-vous à F95zone pour que RenChan puisse lire ses mods, ou ouvrez le fil et déposez ici un mod de soluce que vous téléchargez."
           }
         }
       }

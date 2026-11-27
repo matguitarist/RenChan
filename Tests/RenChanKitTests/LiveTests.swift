@@ -349,6 +349,14 @@ struct Live {
         #expect(!found.title.isEmpty && found.mods.allSatisfy { URL(string: $0.url) != nil }, "\(found.title) \(found.mods)")
     }
 
+    /// S-048: F95zone's version endpoint answers without a sign-in, adult threads included.
+    @Test func f95zoneGivesAThreadsVersionWithoutASignIn() async throws {
+        let version = try await F95Versions.version(thread: 2, userAgent: "RenChan/live-test (macOS)")
+        #expect(!version.isEmpty)
+        let page = try await PageVersion.fetch(URL(string: "https://f95zone.to/threads/2/")!, userAgent: "RenChan/live-test (macOS)")
+        #expect(page == version)
+    }
+
     @Test func aRealItchPageShowsAVersion() async throws {
         let version = try await PageVersion.fetch(URL(string: "https://caribdis.itch.io/eternum")!, userAgent: "RenChan-tests")
         #expect(VersionOrder.compare(version, "0.9") != .orderedAscending, "\(version)")

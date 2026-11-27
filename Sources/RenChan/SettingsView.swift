@@ -26,6 +26,7 @@ struct SettingsView: View {
             case .general: GeneralSettings()
             case .appearance: AppearanceSettings()
             case .updates: UpdateSettings()
+            case .accounts: AccountSettings()
             }
         }
         .formStyle(.grouped)
@@ -36,7 +37,7 @@ struct SettingsView: View {
 
 /// The Settings tabs. Snapshot mode walks through every case.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, appearance, updates
+    case general, appearance, updates, accounts
 
     var id: String { rawValue }
 
@@ -45,6 +46,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: String(localized: "General")
         case .appearance: String(localized: "Appearance")
         case .updates: String(localized: "Updates")
+        case .accounts: String(localized: "Accounts")
         }
     }
 
@@ -53,6 +55,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: "gearshape"
         case .appearance: "paintpalette"
         case .updates: "arrow.triangle.2.circlepath"
+        case .accounts: "person.crop.circle"
         }
     }
 }

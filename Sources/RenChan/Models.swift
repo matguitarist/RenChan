@@ -98,6 +98,9 @@ final class AppModel {
     @ObservationIgnored var scriptsTask: Task<Void, Never>?
     /// Games whose F95zone thread is being read for mods (S-047).
     var checkingThreadMods: Set<Game.ID> = []
+    /// The F95zone sign-in (S-048), and whether F95zone stopped accepting it.
+    var f95Account: F95Account?
+    var f95Expired = false
     /// Writes library.json a moment after the last change, off the main thread: a big library takes tens of
     /// milliseconds to encode, and a play session or a check of watched pages changes it several times in a row.
     @ObservationIgnored private var librarySaver: DebouncedSaver<[Game]>?
@@ -136,6 +139,7 @@ final class AppModel {
         startWatchChecks()
         lookUpNewDetails()
         checkScripts()
+        loadF95Account()
         customFilters = CustomFilters.list(in: Store.filtersFolder)
         mods = ModLibrary.load(Store.modsFolder)
         if !OpenQueue.pending.isEmpty {

@@ -610,6 +610,24 @@ Acceptance:
 - Snapshots: game-mods, light and dark, English and French.
 Status: done
 
+## M11 F95zone sign-in (done)
+
+### S-048 Sign in to F95zone
+As the user, I sign in to F95zone once, so RenChan can read the adult threads I link to games (changelogs, walkthrough mods), and new versions are checked even without it.
+Screens: settings-accounts, game-mods
+Depends: S-047
+UX:
+- F95zone has no public API. Versions come from its version endpoint (sam/checker.php, the one F95Checker uses), which answers for any thread without a sign-in; the thread's page is the fallback.
+- Settings › Accounts › F95zone: Not signed in · Sign In… → a window with F95zone's own login page; RenChan never sees the password. Once the page says the person is signed in, RenChan keeps F95zone's cookies in the Keychain and closes the window. Signed in: "Signed In As <name>" · Sign Out.
+- The cookies go only to f95zone.to, through a session whose cookies stay in memory; the web view's own store is private and thrown away.
+- Mods › a thread behind a login: "Sign In to F95zone…" beside Open Thread; when F95zone stops accepting the sign-in: "Sign In Again…". Signing in reads the threads that showed a login again.
+Acceptance:
+- [unit] The version endpoint's answer gives each thread's version; a sign-in keeps only F95zone's cookies, as session cookies; it is saved in and removed from the Keychain.
+- [live] An adult thread's version is read without a sign-in, and matches what the page check gives.
+- [self] Signing in keeps the sign-in (in the test run's in-memory Keychain) and sends it only to F95zone; signing out forgets it.
+- Snapshots: settings-accounts, light and dark, English and French.
+Status: done
+
 ## Later
 - Download Windows-only Steam games with SteamCMD.
 - `renchan` CLI and MCP server.

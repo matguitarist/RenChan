@@ -145,6 +145,8 @@ extension Fixtures {
 enum SeedData {
     static func addIfRequested(model: AppModel) async {
         guard TestRun.isSeeded(), model.games.isEmpty else { return }
+        // S-048: signed in, for Settings › Accounts (the test run's Keychain is in memory).
+        model.signInToF95(F95Account(user: "Reader", cookies: []))
         let root = Store.dataFolder.appending(path: "SeedGames", directoryHint: .isDirectory)
         Fixtures.runtime(RuntimeCatalog.python3, folder: "py3-mac-universal", in: Store.runtimesFolder)
         Fixtures.runtime("7.4.11", folder: "mac-x86_64", in: Store.runtimesFolder)
