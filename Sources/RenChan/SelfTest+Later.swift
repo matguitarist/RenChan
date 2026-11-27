@@ -347,5 +347,16 @@ extension SelfTest {
             check("S-043 Remove These Details forgets the page", model.game(added.id)?.info == nil)
             model.remove(added.id)
         }
+
+        // S-044 Game's Walkthrough only for games that ship one
+        let hinted = Fixtures.game("Hinted", in: shelf, files: ["renpy/__init__.py": "", "game/options.rpy": "default walkthrough_on = False\n"])
+        if let added = model.addFolder(hinted), let plain = model.game(first.id) {
+            await model.checkScripts(added.id)
+            await model.checkScripts(plain.id)
+            check("S-044 a game whose scripts define a walkthrough switch shows Game's Walkthrough",
+                  model.game(added.id)?.walkthroughSwitch == "walkthrough_on" && model.game(added.id)?.scriptsChecked == model.game(added.id)?.scriptsStamp)
+            check("S-044 a game without one doesn't", model.game(plain.id)?.walkthroughSwitch == nil)
+            model.remove(added.id)
+        }
     }
 }

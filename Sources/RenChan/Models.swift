@@ -95,6 +95,7 @@ final class AppModel {
     @ObservationIgnored var watchTask: Task<Void, Never>?
     /// Tidying titles and covers and looking up details, one game at a time (S-043).
     @ObservationIgnored var lookupTask: Task<Void, Never>?
+    @ObservationIgnored var scriptsTask: Task<Void, Never>?
     /// Writes library.json a moment after the last change, off the main thread: a big library takes tens of
     /// milliseconds to encode, and a play session or a check of watched pages changes it several times in a row.
     @ObservationIgnored private var librarySaver: DebouncedSaver<[Game]>?
@@ -132,6 +133,7 @@ final class AppModel {
         recoverSessions()
         startWatchChecks()
         lookUpNewDetails()
+        checkScripts()
         customFilters = CustomFilters.list(in: Store.filtersFolder)
         mods = ModLibrary.load(Store.modsFolder)
         if !OpenQueue.pending.isEmpty {

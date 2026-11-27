@@ -549,11 +549,17 @@ Status: done
 ## M10 Unlock with less fuss (next)
 
 ### S-044 Game's Walkthrough only when the game has one
-As the user, I see the Game's Walkthrough switch only for games that ship a walkthrough mode, such as CityDevil Restart, Desirium and Echoes of Allure.
+As the user, I see the Game's Walkthrough switch only for games that ship a walkthrough mode, such as Desirium.
 Depends: S-040
 UX:
-- The switch shows when the scripts define a bool named like `walkthrough`, `walkthrough_on` or `*_walkthrough_enabled` (read from the compiled scripts in the archives, as S-043 reads config.name).
-Status: todo
+- The switch shows when the scripts define a bool named like `walkthrough`, `walkthrough_on` or `*_walkthrough_enabled` (`default`, `define` or a python block, in loose .rpy files or the compiled scripts in the archives, as S-043 reads config.name; translations are skipped). A switch already turned on stays visible so it can be turned off.
+- Read once per version of the game's files, off the main thread, after it is added or updated; the help names the game's own switch.
+Acceptance:
+- [unit] A switch is found in source and in a compiled Default statement (Ren'Py 7 and 8 pickles); a screen action, dialogue, a picture folder and a number aren't one; translations are skipped.
+- [self] A game whose scripts define walkthrough_on gets the switch; a game without one doesn't.
+- The six games in the library (read only): Desirium → `walkthrough` (0.05 s); Eternum, Cosy Cafe, Eden, Echoes of Allure and City Devil Restart → none, at most 0.2 s each. Echoes and City Devil have no walkthrough mode of their own (2026-11-27).
+- Snapshots: game-language, game-runtime, light and dark.
+Status: done
 
 ### S-045 Suggest the chapter value
 As the user, I see a suggested value for chapter counters (Echoes' `highest_chapter_completed`) in persistent data, so unlocking a chapter gallery doesn't need guessing.

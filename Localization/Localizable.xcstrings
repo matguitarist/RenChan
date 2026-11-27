@@ -2011,22 +2011,22 @@
         }
       }
     },
-    "Keep on the walkthrough the game has built in, such as Desirium’s hints beside choices, in every save, from the next launch. Games without one aren’t changed.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Garder activée la soluce intégrée au jeu, comme les indices de Desirium à côté des choix, dans chaque sauvegarde, dès le prochain lancement. Les jeux qui n’en ont pas ne changent pas."
-          }
-        }
-      }
-    },
     "Keep the walkthrough above the game's window": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Garder la soluce au-dessus de la fenêtre du jeu"
+          }
+        }
+      }
+    },
+    "Keep the walkthrough the game has built in (%@) on in every save, such as Desirium’s hints beside choices, from the next launch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder activée la soluce intégrée au jeu (%@) dans chaque sauvegarde, comme les indices de Desirium à côté des choix, dès le prochain lancement"
           }
         }
       }

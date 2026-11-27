@@ -145,7 +145,9 @@ enum SeedData {
         Fixtures.runtime(RuntimeCatalog.python3, folder: "py3-mac-universal", in: Store.runtimesFolder)
         Fixtures.runtime("7.4.11", folder: "mac-x86_64", in: Store.runtimesFolder)
         let games: [(String, String, [String: String])] = [
-            ("The_Question-7.0-pc", "The Question", ["renpy/vc_version.py": "version = '8.6.1.26111705'\n"]),
+            ("The_Question-7.0-pc", "The Question", ["renpy/vc_version.py": "version = '8.6.1.26111705'\n",
+                                                     // S-044: a walkthrough switch of its own, so Game's Walkthrough shows.
+                                                     "game/walkthrough.rpy": "default walkthrough = False\n"]),
             ("Moonlit_Letters-1.2-pc", "Moonlit Letters", ["game/script_version.txt": "(7, 4, 11)"]),
             ("Harbor_Lights-0.9-pc", "Harbor Lights", ["renpy/vc_version.py": "version = '8.3.7.25031702'\n"]),
             ("Paper_Cranes-2.0-mac", "Paper Cranes", ["lib/py2-mac-universal/readme": ""]),
@@ -167,6 +169,7 @@ enum SeedData {
                 $0.status = .playing; $0.rating = 4; $0.labels = ["Romance", "Short"]
                 $0.notes = "Both endings done. Try the other answer at the bridge."
                 $0.filter = FilterSetting(filter: .crt, strength: 0.6)
+                $0.walkthroughSwitch = "walkthrough"
             }
             try? "// {\"name\": \"Sepia\"}\nc = mix(c, vec3(dot(c, vec3(0.393, 0.769, 0.189))), s);"
                 .write(to: root.appending(path: "Sepia.glsl"), atomically: true, encoding: .utf8)

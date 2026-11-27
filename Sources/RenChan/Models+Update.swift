@@ -89,7 +89,10 @@ extension AppModel {
                              saveDirectory: GameLocator.saveDirectory(base: found.base))
             // S-033: the new version's own number; the badge goes once it's the one on the page.
             $0.gameVersion = GameVersion.detect(base: found.base, source: request.url) ?? $0.gameVersion
+            // S-044: the new files' scripts are read again.
+            $0.scriptsChecked = nil
         }
+        checkScripts()
         // The working copy is a clone of the old files; an unpacked old zip is RenChan's own and goes too.
         try? FileManager.default.removeItem(at: Store.workingCopy(old.id))
         // Mod state from before 0.9.2 lives in the modded copy: it moves out first, where ModAPI.install looks for it.

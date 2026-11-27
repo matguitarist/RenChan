@@ -63,6 +63,12 @@ public struct Game: Codable, Identifiable, Hashable, Sendable {
     public var info: GameInfo?
     /// When RenChan last looked the game up and tidied its title and cover; nil for one it never did (S-043).
     public var infoChecked: Date?
+    /// The game's own walkthrough switch, such as Desirium's `walkthrough`; nil when its scripts have none (S-044).
+    public var walkthroughSwitch: String?
+    /// The files the scripts were last read from (base folder and version), so an update reads them again.
+    public var scriptsChecked: String?
+    /// What scriptsChecked holds once the current files were read.
+    public var scriptsStamp: String { "\(basePath)|\(gameVersion ?? "")" }
     /// A newer version on the watched page, if any.
     public var newVersion: String? { watch?.news(installed: gameVersion) }
     /// Who made it, from VNDB or the other page.
@@ -123,6 +129,8 @@ public struct Game: Codable, Identifiable, Hashable, Sendable {
         pinnedVariables = try c.decodeIfPresent([String].self, forKey: .pinnedVariables) ?? []
         info = try c.decodeIfPresent(GameInfo.self, forKey: .info)
         infoChecked = try c.decodeIfPresent(Date.self, forKey: .infoChecked)
+        walkthroughSwitch = try c.decodeIfPresent(String.self, forKey: .walkthroughSwitch)
+        scriptsChecked = try c.decodeIfPresent(String.self, forKey: .scriptsChecked)
     }
 
     public var baseURL: URL { URL(fileURLWithPath: basePath, isDirectory: true) }
