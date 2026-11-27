@@ -72,3 +72,15 @@ private func makeSave(_ url: URL, json: String, name: String) throws {
     let decoded = try? JSONDecoder().decode(SaveVariable.self, from: Data(#"{"name":"c","kind":"int","value":"0","suggested":8}"#.utf8))
     #expect(decoded?.suggestion == 8)
 }
+
+@Test func unlockEverythingTurnsOnSwitchesAndRaisesCounters() {
+    let variables = [
+        SaveVariable(name: "gallery_lucy1", kind: .bool, value: "false"),
+        SaveVariable(name: "lucy_img_201_unlocked", kind: .bool, value: "true"),
+        SaveVariable(name: "music_on", kind: .bool, value: "false"),
+        SaveVariable(name: "highest_chapter_completed", kind: .int, value: "3", suggested: 10),
+        SaveVariable(name: "money", kind: .int, value: "50"),
+    ]
+    let changes = SaveVariable.unlockChanges(variables)
+    #expect(changes.count == 2 && changes["gallery_lucy1"] as? Bool == true && changes["highest_chapter_completed"] as? Int == 10)
+}

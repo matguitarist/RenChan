@@ -662,6 +662,57 @@ struct Live {
         #expect((try? String(contentsOf: report, encoding: .utf8)) == "True beach,pool Ana True", "\(log.suffix(2000))")
     }
 
+    /// S-046: Unlock Everything sets the values sent, fills the lists, and marks every scene and image as seen, in one run.
+    @Test(arguments: [RuntimeCatalog.python2, RuntimeCatalog.python3])
+    func everythingIsUnlockedInOneRun(version: String) async throws {
+        if Self.store.runtime(version) == nil {
+            try await RuntimeDownload.install(version, into: Self.store) { _, _ in }
+        }
+        let runtime = try #require(Self.store.runtime(version))
+        let root = Fixture.folder()
+        let home = root.appending(path: "home")
+        let report = root.appending(path: "everything.txt")
+        let marker = root.appending(path: "check")
+        let copy = Fixture.game(at: root.appending(path: "Game"), files: ["game/script.rpy": """
+            define config.save_directory = "renchan-everything-test"
+            default persistent.unlocked_galleries = set()
+            default chapter_num = 1
+            image bg one = Solid("#123")
+            image bg two = Solid("#456")
+            init python:
+                def init_chapter(n):
+                    store.chapter_num = n
+            label chapter_end:
+                $ persistent.highest_chapter_completed = max(chapter_num, persistent.highest_chapter_completed or 0)
+                return
+            label ch5:
+                $ init_chapter(5)
+                $ persistent.gallery_pool = True
+                $ persistent.unlocked_galleries.add("pool")
+                return
+            label start:
+                if renpy.os.path.exists("\(marker.path)"):
+                    $ open("\(report.path)", "w").write("%s %s %s %s %s" % (persistent.gallery_pool, persistent.highest_chapter_completed, ",".join(sorted(persistent.unlocked_galleries)), renpy.seen_label("ch5"), renpy.seen_image("bg two")))
+                $ renpy.quit()
+            """])
+        var log = try await Self.runGame(runtime, copy: copy, home: home)
+        try SaveTool.install(copy: copy)
+        let out = root.appending(path: "out.json")
+        log = try await Self.runGame(runtime, copy: copy, home: home, arguments: SaveTool.persistentDumpArguments(output: out))
+        let dump = try SaveTool.readReport(out)
+        let changes = SaveVariable.unlockChanges(dump.variables ?? [])
+        #expect(changes["gallery_pool"] as? Bool == true && changes["highest_chapter_completed"] as? Int == 5, "\(changes) \(log.suffix(1500))")
+        let changesFile = root.appending(path: "changes.json")
+        try SaveTool.writeChanges(changes, to: changesFile)
+        log = try await Self.runGame(runtime, copy: copy, home: home, arguments: SaveTool.unlockEverythingArguments(changes: changesFile, output: out))
+        let all = try SaveTool.readReport(out)
+        #expect(all.error == nil && all.changed == ["gallery_pool", "highest_chapter_completed"] && all.names == 1 && (all.scenes ?? 0) >= 2 && (all.unlocked ?? 0) >= 2,
+                "\(String(describing: all)) \(log.suffix(1500))")
+        try "".write(to: marker, atomically: true, encoding: .utf8)
+        log = try await Self.runGame(runtime, copy: copy, home: home)
+        #expect((try? String(contentsOf: report, encoding: .utf8)) == "True 5 pool True True", "\(log.suffix(2000))")
+    }
+
     @Test func playsARealGameFromAClone() async throws {
         let game = ProcessInfo.processInfo.environment["RENCHAN_LIVE_GAME"].map { URL(fileURLWithPath: $0) }
         let base = try #require(game, "set RENCHAN_LIVE_GAME to a game's base folder")

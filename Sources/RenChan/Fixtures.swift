@@ -50,6 +50,10 @@ enum Fixtures {
               done
             }
             printf ']}' >> "$last"
+          elif [ "$5" = "all" ]; then
+            cp "$7" "$base/renchan_last_changes.json"
+            touch "$base/renchan_unlocked"
+            printf '%s' '{"changed":["gallery_lucy1"],"refused":[],"names":5,"scenes":90,"unlocked":40,"images":42}' > "$last"
           elif [ "$5" = "fill" ]; then
             printf '%s' '{"unlocked":5}' > "$last"
           elif [ "$5" = "replays" ]; then

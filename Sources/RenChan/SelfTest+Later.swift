@@ -314,6 +314,18 @@ extension SelfTest {
             let filled = try? await model.fillUnlockLists(of: game, modded: false)
             check("S-040 Add All backs up the saves, then fills the game's unlock lists",
                   filled == 5 && model.backups(first.id).filter { $0.reason == .beforeEdit }.count == editsBeforeFill + 1)
+            // S-046 Unlock Everything: one backup, then the switches, counters, lists, scenes and images in one go.
+            let everything = SaveVariable.unlockChanges(read?.variables ?? [])
+            let editsBeforeAll = model.backups(first.id).filter { $0.reason == .beforeEdit }.count
+            let all = try? await model.unlockEverything(everything, of: game, modded: false)
+            let sentAll = (try? String(contentsOf: Store.workingCopy(first.id).appending(path: "renchan_last_changes.json"), encoding: .utf8)) ?? ""
+            check("S-046 Unlock Everything backs up once, then sends the off switches and the counter's suggestion",
+                  model.backups(first.id).filter { $0.reason == .beforeEdit }.count == editsBeforeAll + 1
+                  && sentAll == #"{"endings_seen":3,"gallery_lucy1":true,"gallery_mei2":true,"renders[0].unlocked":true,"true_ending":true}"#, sentAll)
+            check("S-046 Unlock Everything reports the images, scenes, list names and values it unlocked",
+                  all?.images == 40 && all?.scenes == 90 && all?.names == 5 && all?.values == 1)
+            check("S-046 the question names what will be unlocked",
+                  ["42", "90", "5"].allSatisfy(UnlockEverythingRow.summary(images: 42, scenes: 90, names: 5, values: 0).contains)                  && UnlockEverythingRow.summary(images: 0, scenes: 0, names: 0, values: 0).isEmpty)
             _ = try? await model.writePersistent(["true_ending": true], of: game, modded: false)
             let sent = (try? String(contentsOf: Store.workingCopy(first.id).appending(path: "renchan_last_changes.json"), encoding: .utf8)) ?? ""
             check("S-040 a persistent change is sent to Ren'Py", sent == #"{"true_ending":true}"#, sent)

@@ -167,6 +167,9 @@ struct SaveDetail: View {
                     }
                 }
             }
+            UnlockEverythingRow(game: game, modded: modded, images: images, scenes: max(labels - seenLabels, 0), names: missingNames,
+                                variables: variables, hasEdits: !edits.isEmpty, busy: loading,
+                                started: { loading = true; error = nil }, finished: unlockedEverything)
         } header: {
             Text("Persistent Data")
         }
@@ -192,6 +195,20 @@ struct SaveDetail: View {
     private var unlockFlags: [SaveVariable] { variables.filter(\.isUnlockFlag) }
 
     private var missingNames: Int { lists.reduce(0) { $0 + $1.missing } }
+
+    private func unlockedEverything(_ result: Result<UnlockEverythingResult, Error>) {
+        loading = false
+        switch result {
+        case .success(let done):
+            let summary = UnlockEverythingRow.summary(images: done.images, scenes: done.scenes, names: done.names, values: done.values)
+            self.done = summary.isEmpty ? String(localized: "Everything was already unlocked. The saves were backed up first.")
+                                        : String(localized: "Unlocked \(summary). The saves were backed up first.")
+            saved()
+            load()
+        case .failure(let failure):
+            error = failure.localizedDescription
+        }
+    }
 
     private func fillLists() {
         loading = true

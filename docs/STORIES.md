@@ -578,10 +578,19 @@ Status: done
 
 ### S-046 Unlock Everything…
 As the user, one button unlocks a game's images, scenes, replays and unlock lists, with one backup first.
+Screens: saves-persistent
 Depends: S-040
 UX:
-- Saves › persistent data › "Unlock Everything…" → "Unlock 40 images, 90 scenes and 5 list entries?" → one backup, then each step in order.
-Status: todo
+- Saves › persistent data › Everything › "Unlock Everything…" → "Unlock 40 images, 90 scenes, 5 list entries and 12 values?" → Unlock Everything: one backup, then in one Ren'Py run the unlock values (off switches turned on, counters set to their suggestion, S-045), the unlock lists, every scene, every image. What there's none of is left out of the question.
+- It waits while the page has unsaved changes ("Save or revert your changes first.") or the game plays.
+- Words: "Everything" / « Tout », "Unlock Everything…" / « Tout débloquer d’un coup… » (Unlock All… is already « Tout débloquer… »), "%lld list entries" / « %lld entrées de liste », "%lld values" / « %lld valeurs ».
+Acceptance:
+- [live] On real 7.8.7 and 8.6.1: one run sets an unset gallery switch and a chapter counter to 5, fills a set, and marks scenes and images as seen, and the game sees all of it.
+- [unit] Unlock Everything turns on off switches and raises counters only.
+- [self] One backup, the off switches and the counter's suggestion are sent, and the images, scenes, names and values come back.
+- Temp clones in a temp HOME (8.6.1): Echoes of Allure 1 value (chapter 10), 65 names, 295 scenes, 3,395 images in 3.1 s; Cosy Cafe 133 values, 203 scenes, 20,265 images; Eternum 1 value, 435 scenes, 14,178 images (2026-11-27).
+- Snapshots: saves-persistent, light and dark, English and French.
+Status: done
 
 ### S-047 Walkthrough mods from F95zone threads
 As the user, when a linked F95zone thread names a walkthrough mod, RenChan offers it on the game's Mods page.

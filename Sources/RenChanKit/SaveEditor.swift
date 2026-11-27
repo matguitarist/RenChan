@@ -45,6 +45,17 @@ public struct SaveVariable: Codable, Hashable, Sendable, Identifiable {
         return Self.unlockWords.contains { name.contains($0) }
     }
 
+    /// What Unlock Everything sets (S-046): every unlock switch that's off turned on, and every counter below its
+    /// suggestion set to it, such as Echoes of Allure's last chapter.
+    public static func unlockChanges(_ variables: [SaveVariable]) -> [String: Any] {
+        var changes: [String: Any] = [:]
+        for variable in variables {
+            if variable.isUnlockFlag && variable.value == "false" { changes[variable.name] = true }
+            if let suggestion = variable.suggestion { changes[variable.name] = suggestion }
+        }
+        return changes
+    }
+
     /// The JSON value to send back for the text typed, or nil when it doesn't fit the kind.
     public func encode(_ text: String) -> Any? {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
@@ -98,6 +109,9 @@ public enum SaveTool {
     public static func picturesArguments(output: URL) -> [String] { ["renchan_saves", "pictures", "-", output.path] }
     /// Adds every name the game's own code unlocks to its unlock lists (S-040).
     public static func fillListsArguments(output: URL) -> [String] { ["renchan_saves", "fill", "-", output.path] }
+    /// Unlock Everything (S-046): the changes (unlock switches, counters), then the unlock lists, every scene and
+    /// every image, written once.
+    public static func unlockEverythingArguments(changes: URL, output: URL) -> [String] { ["renchan_saves", "all", "-", changes.path, output.path] }
     /// Marks every label of the game as seen, which unlocks Ren'Py replays (S-040).
     public static func unlockReplaysArguments(output: URL) -> [String] { ["renchan_saves", "replays", "-", output.path] }
 
@@ -118,6 +132,9 @@ public enum SaveTool {
         public var pictures: [GamePicture]?
         /// The game's own unlock lists, for pdump.
         public var lists: [UnlockList]?
+        /// Scenes marked as seen and names added to unlock lists, for all.
+        public var scenes: Int?
+        public var names: Int?
         public var error: String?
     }
 
@@ -605,38 +622,16 @@ public enum SaveTool {
                     report["pictures"] = sorted(pictures, key=lambda p: p["path"])
                     raise _RenChanDone()
 
-                elif args.action in ("pdump", "pset", "unlock", "replays", "fill"):
+                elif args.action in ("pdump", "pset", "unlock", "replays", "fill", "all"):
                     # Persistent data: Ren'Py loaded it before running this command, and saving it the
                     # usual way signs it with this Mac's key, so the game reads it without asking.
                     p = renpy.game.persistent
                     fields = p.__dict__
-                    if args.action == "pdump":
-                        labels = story_labels()
-                        flags, lists, suggest = discover(labels)
-                        found = []
-                        for name in sorted(fields):
-                            v = fields[name]
-                            if name.startswith("_") or callable(v) or isinstance(v, type(os)) or (v is None and name in flags):
-                                continue
-                            walk(name, v, 0, found, None)
-                        # Values the game sets as it goes but hasn't yet, such as a gallery the player hasn't reached.
-                        for name in sorted(flags):
-                            if fields.get(name) is None:
-                                found.append({"name": name, "kind": flags[name], "value": "false" if flags[name] == "bool" else "0", "unset": True})
-                        for row in found:
-                            if row["kind"] == "int" and row["name"] in suggest:
-                                row["suggested"] = suggest[row["name"]]
-                        report["variables"] = found
-                        report["lists"] = [{"name": name, "count": len(getattr(p, name, None) or ()),
-                                            "missing": len([w for w in want if w not in (getattr(p, name, None) or ())])}
-                                           for name, (shape, want) in sorted(lists.items())]
-                        report["images"] = len(renpy.list_images())
-                        report["labels"] = len(labels)
-                        report["seenLabels"] = len([l for l in labels if renpy.seen_label(l)])
-                    elif args.action == "pset":
+
+                    def set_values(changes):
                         changed, refused = [], []
                         flags = None
-                        for name, value in read_changes().items():
+                        for name, value in changes.items():
                             try:
                                 root, steps = split_path(name)
                                 if root.startswith("_"):
@@ -671,11 +666,9 @@ public enum SaveTool {
                                 changed.append(name)
                             except Exception:
                                 refused.append(name)
-                        if changed:
-                            renpy.save_persistent()
-                        report["changed"] = sorted(changed)
-                        report["refused"] = sorted(refused)
-                    elif args.action == "fill":
+                        return changed, refused
+
+                    def fill_lists():
                         # Every name the game's own code adds to its unlock lists, such as each scene replay.
                         count = 0
                         for name, (shape, want) in discover(story_labels())[1].items():
@@ -690,14 +683,12 @@ public enum SaveTool {
                                 if w not in current:
                                     add(w)
                                     count += 1
-                        if count:
-                            renpy.save_persistent()
-                        report["unlocked"] = count
-                    elif args.action == "replays":
+                        return count
+
+                    def mark_scenes(labels):
                         # Seen labels are kept apart from seen lines of dialogue, so Skip still stops at unread text.
                         mark = getattr(renpy, "mark_label_seen", None)
                         count = 0
-                        labels = story_labels()
                         for l in labels:
                             if renpy.seen_label(l):
                                 continue
@@ -706,11 +697,9 @@ public enum SaveTool {
                             else:
                                 p._seen_ever[l] = True
                             count += 1
-                        if count:
-                            renpy.save_persistent()
-                        report["unlocked"] = count
-                        report["labels"] = len(labels)
-                    else:
+                        return count
+
+                    def unlock_images():
                         seen = getattr(p, "_seen_images", None)
                         if seen is None:
                             seen = p._seen_images = {}
@@ -720,6 +709,62 @@ public enum SaveTool {
                             if key not in seen:
                                 seen[key] = True
                                 count += 1
+                        return count
+
+                    if args.action == "pdump":
+                        labels = story_labels()
+                        flags, lists, suggest = discover(labels)
+                        found = []
+                        for name in sorted(fields):
+                            v = fields[name]
+                            if name.startswith("_") or callable(v) or isinstance(v, type(os)) or (v is None and name in flags):
+                                continue
+                            walk(name, v, 0, found, None)
+                        # Values the game sets as it goes but hasn't yet, such as a gallery the player hasn't reached.
+                        for name in sorted(flags):
+                            if fields.get(name) is None:
+                                found.append({"name": name, "kind": flags[name], "value": "false" if flags[name] == "bool" else "0", "unset": True})
+                        for row in found:
+                            if row["kind"] == "int" and row["name"] in suggest:
+                                row["suggested"] = suggest[row["name"]]
+                        report["variables"] = found
+                        report["lists"] = [{"name": name, "count": len(getattr(p, name, None) or ()),
+                                            "missing": len([w for w in want if w not in (getattr(p, name, None) or ())])}
+                                           for name, (shape, want) in sorted(lists.items())]
+                        report["images"] = len(renpy.list_images())
+                        report["labels"] = len(labels)
+                        report["seenLabels"] = len([l for l in labels if renpy.seen_label(l)])
+                    elif args.action == "pset":
+                        changed, refused = set_values(read_changes())
+                        if changed:
+                            renpy.save_persistent()
+                        report["changed"] = sorted(changed)
+                        report["refused"] = sorted(refused)
+                    elif args.action == "fill":
+                        count = fill_lists()
+                        if count:
+                            renpy.save_persistent()
+                        report["unlocked"] = count
+                    elif args.action == "replays":
+                        labels = story_labels()
+                        count = mark_scenes(labels)
+                        if count:
+                            renpy.save_persistent()
+                        report["unlocked"] = count
+                        report["labels"] = len(labels)
+                    elif args.action == "all":
+                        # Unlock Everything (S-046): the values RenChan sends (unlock switches on, counters at
+                        # their suggestion), then the lists, scenes and images, saved once.
+                        changed, refused = set_values(read_changes())
+                        report["changed"] = sorted(changed)
+                        report["refused"] = sorted(refused)
+                        report["names"] = fill_lists()
+                        report["scenes"] = mark_scenes(story_labels())
+                        report["unlocked"] = unlock_images()
+                        report["images"] = len(renpy.list_images())
+                        renpy.save_persistent()
+                    else:
+                        count = unlock_images()
                         if count:
                             renpy.save_persistent()
                         report["unlocked"] = count

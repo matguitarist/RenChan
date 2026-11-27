@@ -201,6 +201,16 @@
         }
       }
     },
+    "%lld list entries": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld entrées de liste"
+          }
+        }
+      }
+    },
     "%lld of %lld": {
       "localizations": {
         "fr": {
@@ -221,6 +231,16 @@
         }
       }
     },
+    "%lld scenes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld scènes"
+          }
+        }
+      }
+    },
     "%lld stars": {
       "localizations": {
         "fr": {
@@ -237,6 +257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld à ajouter"
+          }
+        }
+      }
+    },
+    "%lld values": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld valeurs"
           }
         }
       }
@@ -291,12 +321,42 @@
         }
       }
     },
+    "1 list entry": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 entrée de liste"
+          }
+        }
+      }
+    },
+    "1 scene": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 scène"
+          }
+        }
+      }
+    },
     "1 star": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "1 étoile"
+          }
+        }
+      }
+    },
+    "1 value": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 valeur"
           }
         }
       }
@@ -847,6 +907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copiez les sauvegardes avant un choix important ou avant d’essayer un mod."
+          }
+        }
+      }
+    },
+    "Back up the saves once, then turn on the unlock values, add the unlock lists’ names, and mark every scene and image as seen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier les sauvegardes une seule fois, puis activer les valeurs de déblocage, ajouter les noms aux listes de déblocage et marquer chaque scène et image comme vue"
           }
         }
       }
@@ -1467,6 +1537,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chaque jeu, sa version de Ren’Py et son dernier lancement. Joignez-le à un rapport de bogue."
+          }
+        }
+      }
+    },
+    "Everything": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout"
+          }
+        }
+      }
+    },
+    "Everything was already unlocked. The saves were backed up first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout était déjà débloqué. Les sauvegardes ont d’abord été copiées."
           }
         }
       }
@@ -3651,6 +3741,16 @@
         }
       }
     },
+    "RenChan backs up the saves first, then unlocks each in turn. Text you haven’t read stays unread, so Skip still stops there.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RenChan copie d’abord les sauvegardes, puis débloque chaque élément à tour de rôle. Le texte que vous n’avez pas lu reste non lu, donc l’avance rapide s’y arrête toujours."
+          }
+        }
+      }
+    },
     "RenChan backs up the saves first. A save that doesn’t have a value is left as it is.": {
       "localizations": {
         "fr": {
@@ -4067,6 +4167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrer les modifications"
+          }
+        }
+      }
+    },
+    "Save or revert your changes first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez ou annulez d’abord vos modifications."
           }
         }
       }
@@ -5071,6 +5181,16 @@
         }
       }
     },
+    "Unlock %@?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Débloquer %@ ?"
+          }
+        }
+      }
+    },
     "Unlock All Images": {
       "localizations": {
         "fr": {
@@ -5091,6 +5211,26 @@
         }
       }
     },
+    "Unlock Everything": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout débloquer d’un coup"
+          }
+        }
+      }
+    },
+    "Unlock Everything…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout débloquer d’un coup…"
+          }
+        }
+      }
+    },
     "Unlock Lists": {
       "localizations": {
         "fr": {
@@ -5107,6 +5247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Valeurs de déblocage"
+          }
+        }
+      }
+    },
+    "Unlocked %@. The saves were backed up first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ débloqués. Les sauvegardes ont d’abord été copiées."
           }
         }
       }
