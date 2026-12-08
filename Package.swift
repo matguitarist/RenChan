@@ -5,7 +5,8 @@ let package = Package(
     name: "RenChan",
     platforms: [.macOS(.v26)],
     dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0"),
+        // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
+        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.1.0"),
         // The Log page's viewer, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/LogKit", from: "0.6.0"),
         // Covers as small HEIC, thumbnails and their cache, shared by my apps.
@@ -34,7 +35,7 @@ let package = Package(
                                                   .product(name: "SteamKit", package: "SteamKit")]),
         .executableTarget(
             name: "RenChan",
-            dependencies: ["RenChanKit", .product(name: "Sparkle", package: "Sparkle"),
+            dependencies: ["RenChanKit", .product(name: "AppShellUpdates", package: "AppShellKit"),
                            .product(name: "LogKitUI", package: "LogKit"),
                            .product(name: "PictureKitUI", package: "PictureKit"),
                            .product(name: "ProcessKit", package: "ProcessKit"),

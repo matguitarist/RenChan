@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import AppTestKit
 import LogKit
 import SwiftUI
@@ -93,7 +94,7 @@ struct RenChanApp: App {
                     .disabled(menu.selection == nil)
             }
             StandardCommands(app: "RenChan", repository: "matguitarist/RenChan",
-                             updates: AppUpdates(isAvailable: Updater.shared.isAvailable) { Updater.shared.checkForUpdates() },
+                             updates: AppUpdates(isAvailable: AppUpdater.shared.isAvailable) { AppUpdater.shared.checkForUpdates() },
                              log: .page { model.sidebar = .log })
         }
 
@@ -160,7 +161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Started from a terminal, the process is not a foreground app yet.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
-        _ = Updater.shared
+        _ = AppUpdater.shared
     }
 
     /// S-037: files opened from the Finder or dropped on the Dock icon.

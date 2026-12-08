@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import SwiftUI
 
 /// The Settings window (Command-Comma). One tab per topic, at most about
@@ -111,10 +112,10 @@ struct UpdateSettings: View {
                 Text("Check for updates automatically")
                 Text(updatesNote)
             }
-            .disabled(!Updater.shared.isAvailable)
+            .disabled(!AppUpdater.shared.isAvailable)
             LabeledContent("Version \(Self.version)") {
-                Button("Check Now") { Updater.shared.checkForUpdates() }
-                    .disabled(!Updater.shared.isAvailable)
+                Button("Check Now") { AppUpdater.shared.checkForUpdates() }
+                    .disabled(!AppUpdater.shared.isAvailable)
             }
         }
     }
@@ -122,8 +123,8 @@ struct UpdateSettings: View {
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?" }
 
     private var updatesNote: String {
-        guard Updater.shared.isAvailable else { return String(localized: "Updates are off in this build.") }
-        guard let last = Updater.shared.lastCheck else { return String(localized: "Looks once a day for a new version on GitHub.") }
+        guard AppUpdater.shared.isAvailable else { return String(localized: "Updates are off in this build.") }
+        guard let last = AppUpdater.shared.lastCheck else { return String(localized: "Looks once a day for a new version on GitHub.") }
         return String(localized: "Looks once a day for a new version on GitHub. Last checked \(last.formatted(.relative(presentation: .named))).")
     }
 }

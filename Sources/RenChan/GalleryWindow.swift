@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import PictureKitUI
 import RenChanKit
 import SwiftUI

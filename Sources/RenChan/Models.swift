@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import FileKit
 import Foundation
 import LogKit
@@ -123,8 +124,8 @@ final class AppModel {
     }
 
     var checksForUpdates: Bool {
-        get { Updater.shared.automaticallyChecks }
-        set { Updater.shared.automaticallyChecks = newValue }
+        get { AppUpdater.shared.automaticallyChecks }
+        set { AppUpdater.shared.automaticallyChecks = newValue }
     }
 
     init(log: LogStore) {
