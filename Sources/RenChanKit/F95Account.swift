@@ -93,8 +93,10 @@ public struct F95Account: Codable, Equatable, Sendable {
 
     static let account = "f95zone"
 
-    public static func load(from keychain: Keychain) -> F95Account? {
-        guard let data = keychain.data(for: account) else { return nil }
+    /// The kept sign-in, nil when there is none. Throws when the Keychain can't say (locked, a cancelled prompt), so a
+    /// locked Keychain is never taken for a signed-out person.
+    public static func load(from keychain: Keychain) throws(Keychain.Failure) -> F95Account? {
+        guard let data = try keychain.readData(for: account) else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return try? decoder.decode(F95Account.self, from: data)

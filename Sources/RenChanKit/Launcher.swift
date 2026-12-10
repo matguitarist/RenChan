@@ -21,7 +21,7 @@ public enum WorkingCopy {
     }
 
     /// Makes `copy` from `base` unless it exists. A clone needs one volume; `allowFullCopy` permits a real copy,
-    /// which reports each file's size to `copied` and ends with `CancellationError` when `stop` says so.
+    /// which reports bytes to `copied` as they are copied (several times for a big file) and ends with `CancellationError` when `stop` says so.
     /// The copy is made in a hidden folder beside it and renamed only once complete, so a copy that was cut short
     /// (a force-quit, a full disk, Cancel) is never taken for a finished one.
     @discardableResult

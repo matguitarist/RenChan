@@ -369,11 +369,11 @@ extension SelfTest {
             model.signInToF95(F95Account(user: "Reader", cookies: [.init(name: "xf_user", value: "1,abc", domain: "f95zone.to", expires: .now.addingTimeInterval(3600))]))
             let sent = F95Account.cookieStorage.cookies(for: f95)?.map(\.name) ?? []
             check("S-048 signing in keeps the sign-in and sends it only to F95zone",
-                  F95Account.load(from: AppModel.f95Keychain)?.user == "Reader" && sent.contains("xf_user")
+                  (try? F95Account.load(from: AppModel.f95Keychain))?.user == "Reader" && sent.contains("xf_user")
                   && (HTTPCookieStorage.shared.cookies(for: other) ?? []).allSatisfy { $0.name != "xf_user" }
                   && F95Account.session(for: other, default: .shared) === URLSession.shared && F95Account.session(for: f95, default: .shared) === F95Account.session)
             model.signOutOfF95()
-            check("S-048 signing out forgets it", model.f95Account == nil && F95Account.load(from: AppModel.f95Keychain) == nil
+            check("S-048 signing out forgets it", model.f95Account == nil && (try? F95Account.load(from: AppModel.f95Keychain)) == nil
                   && (F95Account.cookieStorage.cookies(for: f95) ?? []).isEmpty)
             if let saved { model.signInToF95(saved) }
         }

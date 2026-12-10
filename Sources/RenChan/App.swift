@@ -173,11 +173,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
-    /// The self-test's result becomes the exit code, after a normal quit.
+    /// Saves the library and the log at quit. AppTestKit turns a test run's result into the exit code by itself.
     func applicationWillTerminate(_ notification: Notification) {
         MainActor.assumeIsolated { AppModel.current?.flushLibrary() }
         Store.log.flushFile()
-        SelfTest.exitIfRequested()
     }
 }
 

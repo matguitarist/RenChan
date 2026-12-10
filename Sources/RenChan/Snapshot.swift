@@ -15,7 +15,7 @@ import SwiftUI
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
         // Refuses without APP_STORE in /tmp: snapshots never run against the real library.
-        guard let run = SnapshotRun.requested(layout: { GridProbes.shared.write(to: $0.path, window: $1) }) else { return }
+        guard let run = SnapshotRun.requested(layoutData: { GridProbes.shared.layoutData(window: $0) }) else { return }
         Task {
             // The same window every run, whatever size or tiling the person's own RenChan window was saved with.
             await run.start(mainFrame: NSRect(x: 80, y: 80, width: 1080, height: 720))

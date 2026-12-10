@@ -10,7 +10,15 @@ extension AppModel {
         : Keychain(service: (Bundle.main.bundleIdentifier ?? "RenChan") + ".f95zone", label: "RenChan F95zone sign-in")
 
     func loadF95Account() {
-        guard let account = F95Account.load(from: Self.f95Keychain) else { return }
+        let kept: F95Account?
+        do {
+            kept = try F95Account.load(from: Self.f95Keychain)
+        } catch {
+            // Locked or refused: the sign-in may well be there, so nothing is written over or forgotten.
+            log.post(.warning, "Couldn't read the F95zone sign-in from the Keychain\(error.isLocked ? " (it is locked)" : ""): \(error.localizedDescription)", source: "F95zone")
+            return
+        }
+        guard let account = kept else { return }
         f95Account = account
         f95Expired = account.isExpired()
         account.install(in: F95Account.cookieStorage)

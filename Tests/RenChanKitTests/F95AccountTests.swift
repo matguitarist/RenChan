@@ -29,9 +29,9 @@ struct F95AccountTests {
         let keychain = Keychain.inMemory(service: "renchan-tests.f95")
         let account = F95Account(user: "Reader", cookies: [.init(name: "xf_user", value: "1,abc", domain: "f95zone.to")])
         try account.save(to: keychain)
-        #expect(F95Account.load(from: keychain)?.user == "Reader")
-        #expect(F95Account.load(from: keychain)?.cookies == account.cookies)
+        #expect(try F95Account.load(from: keychain)?.user == "Reader")
+        #expect(try F95Account.load(from: keychain)?.cookies == account.cookies)
         try F95Account.remove(from: keychain)
-        #expect(F95Account.load(from: keychain) == nil)
+        #expect(try F95Account.load(from: keychain) == nil)
     }
 }
