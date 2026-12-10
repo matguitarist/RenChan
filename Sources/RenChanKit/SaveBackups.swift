@@ -96,11 +96,29 @@ public enum SaveBackups {
         if FileManager.default.fileExists(atPath: saves.path) {
             before = try backUp(saves: saves, into: root, reason: .beforeRestore, modded: backup.modded, at: date)
         }
+        let fm = FileManager.default
         for target in [saves] + [workingSaves].compactMap({ $0 }) {
-            if target != saves && !FileManager.default.fileExists(atPath: target.path) { continue }
-            try? FileManager.default.removeItem(at: target)
-            try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try FileManager.default.copyItem(at: backup.saves, to: target)
+            if target != saves && !fm.fileExists(atPath: target.path) { continue }
+            let parent = target.deletingLastPathComponent()
+            try fm.createDirectory(at: parent, withIntermediateDirectories: true)
+            // Copied beside the saves and swapped in one step, so a copy that fails keeps the current saves whole;
+            // never remove them first. The old saves stay aside until the swap is done.
+            let incoming = parent.appending(path: ".\(target.lastPathComponent).restoring", directoryHint: .isDirectory)
+            try? fm.removeItem(at: incoming)
+            do {
+                try fm.copyItem(at: backup.saves, to: incoming)
+                if fm.fileExists(atPath: target.path) {
+                    let old = parent.appending(path: ".\(target.lastPathComponent).old", directoryHint: .isDirectory)
+                    try? fm.removeItem(at: old)
+                    _ = try fm.replaceItemAt(target, withItemAt: incoming, backupItemName: old.lastPathComponent, options: .withoutDeletingBackupItem)
+                    try? fm.removeItem(at: old)
+                } else {
+                    try fm.moveItem(at: incoming, to: target)
+                }
+            } catch {
+                try? fm.removeItem(at: incoming)
+                throw error
+            }
         }
         return before
     }

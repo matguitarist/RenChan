@@ -87,3 +87,31 @@ import Testing
     #expect(!FileManager.default.fileExists(atPath: kept.appending(path: "Walkthroughs").path))
     #expect(try RemovedGame.keepAside([walkthroughs], title: "Empty", in: root) == nil)
 }
+
+/// A restore that fails partway must leave the saves it was replacing, never an empty or half-copied folder.
+@Test func aRestoreThatFailsKeepsTheCurrentSaves() throws {
+    let root = Fixture.folder()
+    let saves = root.appending(path: "RenPy/game-1", directoryHint: .isDirectory)
+    let working = root.appending(path: "play/game/saves", directoryHint: .isDirectory)
+    let backups = root.appending(path: "Backups/one", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: saves, withIntermediateDirectories: true)
+    try FileManager.default.createDirectory(at: working, withIntermediateDirectories: true)
+    try "first".write(to: saves.appending(path: "1-1-LT1.save"), atomically: true, encoding: .utf8)
+    let backup = try SaveBackups.backUp(saves: saves, into: backups, at: Date(timeIntervalSince1970: 1_800_000_000))
+    // A save in the backup that can't be read makes the copy stop partway.
+    let unreadable = backup.saves.appending(path: "zz-unreadable.save")
+    try "x".write(to: unreadable, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: unreadable.path)
+    defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: unreadable.path) }
+    for folder in [saves, working] {
+        try "later".write(to: folder.appending(path: "1-1-LT1.save"), atomically: true, encoding: .utf8)
+    }
+
+    #expect(throws: (any Error).self) {
+        try SaveBackups.restore(backup, saves: saves, workingSaves: working, root: backups, at: Date(timeIntervalSince1970: 1_800_000_060))
+    }
+    for folder in [saves, working] {
+        #expect((try? String(contentsOf: folder.appending(path: "1-1-LT1.save"), encoding: .utf8)) == "later")
+        #expect((try? FileManager.default.contentsOfDirectory(atPath: folder.deletingLastPathComponent().path))?.filter { $0.hasPrefix(".") } == [])
+    }
+}

@@ -1,5 +1,12 @@
 # RenChan — Fix log
 
+## 2026-12-10 A restore that fails leaves the saves empty
+
+Symptom: when restoring a save backup failed partway (a save in the backup that couldn't be read), the game's saves in `~/Library/RenPy` and in the working copy's `game/saves` were gone or half copied; only the "Before restore" backup still held them, and the working copy's saves had no backup at all.
+Cause: `SaveBackups.restore` removed each saves folder and then copied the backup into its place, so a copy that failed after the removal left nothing whole behind.
+Fix: `SaveBackups.restore` copies the backup beside each saves folder (".<name>.restoring") and swaps it in with `FileManager.replaceItemAt`, keeping the old saves aside until the swap is done. Checked in `SaveBackupTests.aRestoreThatFailsKeepsTheCurrentSaves`.
+Rule: replace a folder that holds people's data by building the new one beside it and swapping it in one step (`replaceItemAt`), never by removing the old one first.
+
 ## 2026-11-27 Persistent Data failed on Eternum, and missed what games check in if statements
 
 Symptom: Saves › Persistent Data on Eternum showed "Exception: Character expects its what argument to be a string". In every game, values the code only checks in an `if` statement (`if persistent.endings_count >= 4:`) or in screen code held in plain lists were never found, so they weren't listed as "Not set by the game yet".
