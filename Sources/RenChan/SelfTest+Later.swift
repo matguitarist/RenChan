@@ -135,7 +135,7 @@ extension SelfTest {
             let listed = SaveList.list(in: folder)
             check("S-035 saves are listed newest first with their name and picture",
                   listed.first?.slot == "1-2" && listed.first?.name == "At the bridge" && listed.first?.screenshot() != nil
-                  && listed.contains { $0.place == "Quick 1" }, "\(listed.map(\.slot))")
+                  && listed.contains { $0.place == String(localized: "Quick \("1")") }, "\(listed.map(\.slot))")
             if let game = model.game(first.id) {
                 for root in [game.baseURL, Store.workingCopy(game.id)] {
                     for (index, path) in ["images/cg/a.png", "images/cg/b.png", "images/bg/c.png", "images/bg/d.png",
