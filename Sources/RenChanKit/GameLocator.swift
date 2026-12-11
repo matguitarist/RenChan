@@ -1,3 +1,4 @@
+import FileKit
 import Foundation
 
 /// Why a dropped item is not a Ren'Py game. The app words it (LocateError.message).
@@ -28,7 +29,7 @@ public enum GameLocator {
             return (url, .folder)
         }
         // A zip usually unpacks to one folder ("Game-1.0-pc/game"), and a Mac build to Game.app.
-        let children = (try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)) ?? []
+        let children = (try? FileManager.default.contentsOfDirectory(at: Symlink.directoryTarget(of: url), includingPropertiesForKeys: nil)) ?? []
         for child in children.sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
         where !child.lastPathComponent.hasPrefix(".") && child.lastPathComponent != "__MACOSX" {
             if child.pathExtension.lowercased() == "app", let found = try? locate(child) {

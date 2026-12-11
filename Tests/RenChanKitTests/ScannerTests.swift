@@ -22,3 +22,15 @@ import Testing
     #expect(found.map(\.lastPathComponent) == ["Eternum.app", "Moonlit-1.0-pc", "Starlit-0.3-pc"])
     #expect(try GameLocator.locate(found[0]).kind == .app)
 }
+
+@Test func scansAndLocatesGamesThroughRelativeSymlinks() throws {
+    let root = Fixture.folder()
+    let realGames = root.appending(path: "real-games")
+    Fixture.game(at: realGames.appending(path: "Moonlit-1.0-pc"), files: ["renpy/__init__.py": ""])
+    let gamesLink = root.appending(path: "Games")
+    try FileManager.default.createSymbolicLink(atPath: gamesLink.path, withDestinationPath: "real-games")
+
+    let found = GameScanner.scan([gamesLink])
+    #expect(found.map(\.lastPathComponent) == ["Moonlit-1.0-pc"])
+    #expect(try GameLocator.locate(gamesLink).kind == .folder)
+}

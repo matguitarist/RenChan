@@ -17,8 +17,8 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.3.1"),
         // Downloads with progress, retries, resume and a SHA-256 check, shared by my apps.
         .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.3.0"),
-        // Clones, folder sizes and a JSON file saved once changes settle, shared by my apps.
-        .package(url: "https://github.com/matguitarist/FileKit", from: "0.3.0"),
+        // Clones, folder sizes, symlink resolution and a JSON file saved once changes settle, shared by my apps.
+        .package(url: "https://github.com/matguitarist/FileKit", from: "0.4.0"),
         // The self-test's and snapshots' plumbing (the /tmp guard, PASS and FAIL lines, captures), shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
         // Steam's store details and pictures, shared by my apps that touch Steam.

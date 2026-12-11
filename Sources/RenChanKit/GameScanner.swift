@@ -1,3 +1,4 @@
+import FileKit
 import Foundation
 
 /// Finds Ren'Py games already on this Mac (S-030): Mac builds (Game.app with Contents/Resources/autorun/game)
@@ -23,9 +24,10 @@ public enum GameScanner {
             }
             // Inside an .app that isn't a Ren'Py game there is nothing to find.
             guard level < depth, folder.pathExtension.lowercased() != "app" else { return }
-            let children = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey],
+            let children = (try? FileManager.default.contentsOfDirectory(at: Symlink.directoryTarget(of: folder),
+                                                                          includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey],
                                                                           options: [.skipsHiddenFiles])) ?? []
-            for child in children where (try? child.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
+            for child in children where (try? Symlink.directoryTarget(of: child).resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
                 visit(child, level + 1)
             }
         }
