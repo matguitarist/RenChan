@@ -1,5 +1,6 @@
+import CoreGraphics
 import Foundation
-import ImageIO
+import PictureKit
 
 /// What a game says about itself, with no network: its name and its main menu picture, from its files,
 /// its Mac app's Info.plist, or its compiled scripts inside its archives.
@@ -111,10 +112,7 @@ public enum GameItself {
     /// False for a flat fill or a soft gradient (menu backgrounds a game paints over): the picture, shrunk to
     /// 48 px, has little change from one pixel to the next.
     public static func hasDetail(_ data: Data) -> Bool {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 48,
-              ] as CFDictionary) else { return false }
+        guard let image = Pictures.thumbnail(of: data, maxPixels: 48) else { return false }
         let width = image.width, height = image.height
         guard width > 4, height > 4 else { return false }
         var pixels = [UInt8](repeating: 0, count: width * height)

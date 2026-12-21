@@ -10,7 +10,7 @@ let package = Package(
         // The Log page's viewer, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/LogKit", from: "0.7.0"),
         // Covers as small HEIC, thumbnails and their cache, shared by my apps.
-        .package(url: "https://github.com/matguitarist/PictureKit", from: "0.3.0"),
+        .package(url: "https://github.com/matguitarist/PictureKit", from: "0.4.0"),
         // Runs ditto, tar, zip and the like without blocking or hanging, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.3.0"),
         // Zips with Zip Slip checks, unpacked beside the target and moved in whole, shared by my Mac apps.
