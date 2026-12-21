@@ -16,7 +16,7 @@ let package = Package(
         // Zips with Zip Slip checks, unpacked beside the target and moved in whole, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.3.1"),
         // Downloads with progress, retries, resume and a SHA-256 check, shared by my apps.
-        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.3.0"),
+        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.4.0"),
         // Clones, folder sizes, symlink resolution and a JSON file saved once changes settle, shared by my apps.
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.4.0"),
         // The self-test's and snapshots' plumbing (the /tmp guard, PASS and FAIL lines, captures), shared by my Mac apps.
