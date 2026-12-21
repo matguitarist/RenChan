@@ -1,5 +1,5 @@
+import ArchiveKit
 import Foundation
-import ProcessKit
 
 /// An official Ren'Py SDK, used to play games. Downloaded from renpy.org into the runtimes folder.
 public struct Runtime: Identifiable, Hashable, Sendable {
@@ -140,12 +140,10 @@ public struct RuntimeStore: Sendable {
     public func install(archive: URL, version: String) throws {
         let staging = folder.appending(path: ".unpack-\(version)", directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: staging)
-        try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: staging) }
-        try Shell.runSync("/usr/bin/tar", ["-xjf", archive.path, "-C", staging.path]).check()
-        let inside = try FileManager.default.contentsOfDirectory(at: staging, includingPropertiesForKeys: nil)
-            .first { !$0.lastPathComponent.hasPrefix(".") }
-        guard let inside, RuntimeCatalog.python(in: inside) != nil else {
+        try AnyArchive.unpackSync(archive, into: staging, replacing: true, replaced: .delete)
+        let inside = Zip.contentFolder(staging)
+        guard RuntimeCatalog.python(in: inside) != nil else {
             throw Failure.noMacRuntime(version: version)
         }
         let target = folder.appending(path: version, directoryHint: .isDirectory)
