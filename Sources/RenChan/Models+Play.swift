@@ -37,9 +37,15 @@ extension AppModel {
         }
         let copy = playCopy(game)
         let hasCopy = FileManager.default.fileExists(atPath: copy.appending(path: "game").path)
-        if !hasCopy, !FileClone.sameVolume(game.baseURL, copy), confirmFullCopy?.id != id {
+        let files = gameFiles(game)
+        if !hasCopy, files == nil {
+            notice = filesMissingMessage(game)
+            log.post(.warning, "Couldn't start \(game.title): nothing at \(game.basePath), and no working copy", source: "Play")
+            refreshOriginals()
+            return
+        }
+        if !hasCopy, let base = files, !FileClone.sameVolume(base, copy), confirmFullCopy?.id != id {
             // Measured off the main thread: a big game on a slow disk takes a while to add up.
-            let base = game.baseURL
             Task { confirmFullCopy = FullCopyRequest(id: id, size: await FolderSize.allocated(of: base)) }
             return
         }
@@ -62,7 +68,8 @@ extension AppModel {
             start(game, on: runtime, copy: copy, outcome: .reused)
             return
         }
-        let id = game.id, base = game.baseURL, flag = StopFlag()
+        let id = game.id, base = gameFiles(game) ?? game.baseURL, flag = StopFlag()
+        let leavingOut = leftOut(of: base, for: game)
         copyStops[id] = flag
         copying[id] = CopyProgress(total: allowFullCopy ? (confirmFullCopy?.size ?? 0) : 0, full: allowFullCopy)
         Task {
@@ -70,7 +77,7 @@ extension AppModel {
                 var copied: Int64 = 0
                 var shown = Date.distantPast
                 return Result {
-                    try WorkingCopy.prepare(base: base, copy: copy, allowFullCopy: allowFullCopy, stop: { flag.isSet }) { bytes in
+                    try WorkingCopy.prepare(base: base, copy: copy, allowFullCopy: allowFullCopy, leavingOut: leavingOut, stop: { flag.isSet }) { bytes in
                         copied += bytes
                         // A few updates a second, not one per file.
                         guard Date.now.timeIntervalSince(shown) > 0.25 else { return }

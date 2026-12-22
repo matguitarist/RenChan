@@ -1,5 +1,21 @@
 # RenChan — Fix log
 
+## 2026-12-21 Removing or updating a game could delete its last copy for good
+
+Symptom: Remove from Library says "The game you added … stay where they are", but when that game had been deleted since (Eden.app), or its zip had, RenChan deleted the only copy left, for good. Update to New Version did the same with the old version.
+Cause: `remove` and `applyUpdate` took every copy in RenChan's folder as one that can be made again, without checking that the original was still there.
+Fix: `Originals.lastCopies` names the folder that holds the last copy (the unpacked zip, else a working copy); both actions put it in the Trash first, keep the game when that fails, and their questions say so. Mods, languages and Play read the working copy when the original is gone, instead of failing with "Couldn't clone …".
+Test: `theLastCopyOfAGameIsFound`; self-test "S-049 removing a game whose original is gone moves RenChan's copy to the Trash" and "S-049 an update moves the last copy of the old version to the Trash".
+Rule: a copy is only disposable while the thing it was made from exists; check the original at the moment of deleting, not when the copy was made.
+
+## 2026-12-21 Removing or updating a big game froze RenChan
+
+Symptom: the window stopped answering for a moment after Remove from Library or Update on a game with many files (Cosy Cafe has 44,000 in RenChan's folder; deleting that many takes about 2 seconds).
+Cause: `remove` and `applyUpdate` deleted whole game folders on the main thread.
+Fix: `Discard.setAside` renames the folder out of the way at once and it is deleted in the background; one cut short by a quit is finished at the next launch.
+Test: `aDiscardedFolderIsGoneAtOnceAndFoundAgainAfterAQuit`; self-test "removed games are deleted in the background, leaving nothing behind".
+Rule: deleting is disk work proportional to the person's data too: rename first, then delete off the main thread.
+
 ## 2026-12-10 A restore that fails leaves the saves empty
 
 Symptom: when restoring a save backup failed partway (a save in the backup that couldn't be read), the game's saves in `~/Library/RenPy` and in the working copy's `game/saves` were gone or half copied; only the "Before restore" backup still held them, and the working copy's saves had no backup at all.

@@ -16,7 +16,7 @@ extension AppModel {
 
     func checkScripts(_ id: Game.ID) async {
         guard let game = game(id) else { return }
-        let base = game.baseURL, stamp = game.scriptsStamp
+        let base = gameFiles(game) ?? game.baseURL, stamp = game.scriptsStamp
         let found = await Task.detached(priority: .utility) { GameScripts.walkthroughSwitch(base: base) }.value
         if found != game.walkthroughSwitch, let found {
             log.post(.info, "\(game.title) has its own walkthrough switch, \(found)", source: "Library")

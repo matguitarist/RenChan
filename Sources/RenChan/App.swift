@@ -171,6 +171,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Back from the Finder, where a game may have been moved, or a disk connected (S-049).
+    func applicationDidBecomeActive(_ notification: Notification) {
+        if !Store.isOverridden { AppModel.current?.refreshOriginals() }
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     /// Saves the library and the log at quit. AppTestKit turns a test run's result into the exit code by itself.
@@ -213,7 +218,8 @@ enum Store {
     static var runtimesFolder: URL { dataFolder.appending(path: "Runtimes", directoryHint: .isDirectory) }
 
     /// One folder per game: play/ (the working copy), source/ (an unpacked zip), run.log.
-    static func gameFolder(_ id: UUID) -> URL { dataFolder.appending(path: "Games/\(id.uuidString)", directoryHint: .isDirectory) }
+    static func gameFolder(_ id: UUID) -> URL { gamesFolder.appending(path: id.uuidString, directoryHint: .isDirectory) }
+    static var gamesFolder: URL { dataFolder.appending(path: "Games", directoryHint: .isDirectory) }
     static func workingCopy(_ id: UUID) -> URL { gameFolder(id).appending(path: "play", directoryHint: .isDirectory) }
     /// A second clone, for play with mods on, so mods never touch the plain copy or its game/saves (S-018, S-020).
     static func moddedCopy(_ id: UUID) -> URL { gameFolder(id).appending(path: "play-modded", directoryHint: .isDirectory) }

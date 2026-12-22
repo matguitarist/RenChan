@@ -179,9 +179,9 @@ struct Cover: View {
 
     /// RenChan's cover, else the game's own menu art, looked for and decoded off the main thread.
     static func source(_ game: Game) -> PictureSource {
-        let own = Store.coverBase(game.id), base = game.baseURL
+        let own = Store.coverBase(game.id), base = game.baseURL, copy = Store.workingCopy(game.id)
         return PictureSource(id: "cover-\(game.id.uuidString)", decodeTarget: { target in
-            guard let file = Covers.find(base: own) ?? GameLocator.cover(base: base) else { return nil }
+            guard let file = Covers.find(base: own) ?? GameLocator.cover(base: base) ?? GameLocator.cover(base: copy) else { return nil }
             switch target {
             case .longSide(let side): return Pictures.thumbnail(at: file, maxPixels: side)
             case .filling(let width, let height): return Pictures.thumbnail(at: file, filling: width, height)

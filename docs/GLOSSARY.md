@@ -8,6 +8,8 @@ One name per thing, in every button, menu, title, tooltip and error.
 | Library | Every game RenChan knows | collection | Bibliothèque |
 | Runtime | An official Ren'Py SDK RenChan downloaded to play games | engine, SDK | Moteur |
 | Working copy | RenChan's APFS clone of a game, the only copy it changes | clone, sandbox | Copie de travail |
+| Original | The folder, .app or zip the person added; RenChan never writes to it | source | Original |
+| Locate | Show RenChan where a moved original is now | Relink, find | Localiser |
 | Saves | The game's save files in ~/Library/RenPy | save data | Sauvegardes |
 | Playtime | Total time a game has run from RenChan | time played | Temps de jeu |
 | Last Played | When a game last started | last run | Dernière partie |

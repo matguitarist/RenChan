@@ -61,9 +61,10 @@ extension AppModel {
     func languages(_ game: Game) -> [String] {
         var key = Hasher()
         key.combine(modsRevision); key.combine(game.basePath); key.combine(game.mods)
+        key.combine(missingOriginals[game.id] == nil)
         return memoized("languages-\(game.id)", key: key.finalize()) {
             let modPaths = enabledMods(game).flatMap { ModLibrary.currentFiles($0, root: Store.modsFolder) }
-            return GameLanguages.find(base: game.baseURL, extraPaths: modPaths)
+            return GameLanguages.find(base: gameFiles(game) ?? game.baseURL, extraPaths: modPaths)
         }
     }
 }

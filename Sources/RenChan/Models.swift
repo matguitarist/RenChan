@@ -53,6 +53,9 @@ final class AppModel {
     var updatingGames: Set<Game.ID> = []
     var saveToolRuns: [Game.ID: Int] = [:]
     var download: DownloadState?
+    /// Games whose original files can't be found (S-049).
+    var missingOriginals: [Game.ID: MissingOriginal] = [:]
+    @ObservationIgnored var originalsTask: Task<Void, Never>?
     /// Games waiting to play until their Ren'Py is downloaded, in the order Play was pressed.
     var waitingToPlay: [Game.ID] = []
     var launchError: LaunchFailure?
@@ -137,6 +140,8 @@ final class AppModel {
         librarySaver = DebouncedSaver(Self.libraryFile, delay: .milliseconds(400)) { [weak self] error in self?.reportSaveError(error) }
         loadLibrary()
         recoverSessions()
+        clearDiscarded()
+        refreshOriginals()
         startWatchChecks()
         lookUpNewDetails()
         checkScripts()

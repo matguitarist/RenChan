@@ -628,6 +628,24 @@ Acceptance:
 - Snapshots: settings-accounts, light and dark, English and French.
 Status: done
 
+## M12 Everyday trust (0.12.0)
+
+### S-049 When a game's original is gone
+As the user, when a game I added was moved, deleted or is on a disk that isn't connected, RenChan says so, still plays its own copy, and never deletes the last copy for good.
+Screens: game-missing
+Depends: S-004, S-008, S-013
+UX:
+- Files › Location: "“Eden.app” was moved or deleted. RenChan plays its own copy." with Locate… in place of Show in Finder. A disk that isn't connected is named. Checked off the main thread at launch and each time RenChan comes to the front.
+- Locate… takes the folder or .app: the same version is pointed at and everything stays; another version becomes an update, which asks first.
+- Mods, languages and the cover come from RenChan's working copy when the original is gone; a modded copy made from it leaves its saves out (S-020).
+- Remove and Update: when RenChan holds the last copy (the original is gone, or the zip was deleted), that copy goes to the Trash and the question says so.
+- Words: "Locate…" / « Localiser… ».
+Acceptance:
+- [unit] A missing original is told from a disk that is away; the last copy is found for a folder, an .app and a zip; a copy made from the working copy has no saves.
+- [self] A moved original is reported and still plays, with mods; Locate keeps the copy and playtime, and another version asks to update; Remove and Update move the last copy to the Trash; Play with no files says so.
+- Snapshots: game-missing, light and dark, English and French.
+Status: done
+
 ## Later
 - Download Windows-only Steam games with SteamCMD.
 - `renchan` CLI and MCP server.

@@ -36,6 +36,13 @@ enum Snapshot {
                         hide: { model.inspectorScroll = nil; model.selection = model.games.first?.id })
             await run.shoot("game-mods", show: { model.selection = model.games.count > 1 ? model.games[1].id : nil; model.showInspector = true; model.inspectorScroll = "mods" },
                         hide: { model.inspectorScroll = nil; model.selection = model.games.first?.id })
+            // S-049: an original that was moved or deleted.
+            await run.shoot("game-missing", show: {
+                if let id = model.games.first?.id {
+                    model.selection = id; model.missingOriginals[id] = MissingOriginal(place: .missing, hasCopy: true)
+                }
+                model.showInspector = true; model.inspectorScroll = "location"
+            }, hide: { model.missingOriginals = [:]; model.inspectorScroll = nil; model.selection = model.games.first?.id })
             // Windows of their own: opened, shot in light and dark, closed.
             @MainActor func shootWindow(_ name: String, after wait: Duration, open: @MainActor () -> Void,
                                         find: @MainActor () -> NSWindow?) async {

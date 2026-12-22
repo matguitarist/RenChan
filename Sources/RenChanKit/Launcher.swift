@@ -24,10 +24,11 @@ public enum WorkingCopy {
     /// which reports bytes to `copied` as they are copied (several times for a big file) and ends with `CancellationError` when `stop` says so.
     /// The copy is made in a hidden folder beside it and renamed only once complete, so a copy that was cut short
     /// (a force-quit, a full disk, Cancel) is never taken for a finished one.
+    /// `leavingOut`: paths in the base the copy doesn't get, such as the saves in another working copy.
     @discardableResult
-    public static func prepare(base: URL, copy: URL, allowFullCopy: Bool,
+    public static func prepare(base: URL, copy: URL, allowFullCopy: Bool, leavingOut: [String] = [],
                                stop: () -> Bool = { Task.isCancelled }, copied: (Int64) -> Void = { _ in }) throws -> Outcome {
-        try prepare(base: base, copy: copy, allowFullCopy: allowFullCopy, clone: true, stop: stop, copied: copied)
+        try prepare(base: base, copy: copy, allowFullCopy: allowFullCopy, clone: true, leavingOut: leavingOut, stop: stop, copied: copied)
     }
 
     /// Where a copy is made before it's complete.
@@ -36,7 +37,7 @@ public enum WorkingCopy {
     }
 
     /// `clone: false` makes a real copy even on one volume, for tests.
-    static func prepare(base: URL, copy: URL, allowFullCopy: Bool, clone: Bool,
+    static func prepare(base: URL, copy: URL, allowFullCopy: Bool, clone: Bool, leavingOut: [String] = [],
                         stop: () -> Bool, copied: (Int64) -> Void) throws -> Outcome {
         if FileManager.default.fileExists(atPath: copy.appending(path: "game").path) { return .reused }
         // A copy without game/ is what's left of a stopped one, and so is a staging folder: both go.
@@ -55,6 +56,10 @@ public enum WorkingCopy {
                 outcome = .copied
             }
             do {
+                for path in leavingOut {
+                    let left = staging.appending(path: path)
+                    if FileManager.default.fileExists(atPath: left.path) { try FileManager.default.removeItem(at: left) }
+                }
                 try FileManager.default.moveItem(at: staging, to: copy)
             } catch {
                 try? FileManager.default.removeItem(at: staging)

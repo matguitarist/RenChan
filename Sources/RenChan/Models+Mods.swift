@@ -126,7 +126,7 @@ extension AppModel {
     func prepareMods(_ game: Game, copy: URL) throws -> [String: String] {
         guard game.hasModsOn else { return [:] }
         let enabled = enabledMods(game)
-        try ModInstaller.apply(enabled, root: Store.modsFolder, base: game.baseURL, copy: copy)
+        try ModInstaller.apply(enabled, root: Store.modsFolder, base: gameFiles(game) ?? game.baseURL, copy: copy)
         // S-023: the renchan module mods call.
         try ModAPI.install(copy: copy, state: Store.modState(game.id))
         if !game.backedUpBeforeMods {

@@ -88,9 +88,7 @@ struct GameDetails: View {
                 RunAndDevToolsRows(game: game)
             }
             Section("Files") {
-                LabeledContent("Location") {
-                    Button("Show in Finder") { model.showInFinder(game.id) }
-                }
+                LocationRows(game: game)
                 LabeledContent("Pictures") {
                     Button("Gallery…") { model.showGallery(game.id) }
                         .help("See every picture of the game, without playing it (Option-Command-G)")

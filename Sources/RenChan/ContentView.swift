@@ -47,7 +47,7 @@ struct ContentView: View {
         .confirmationDialog(removeTitle, isPresented: Binding(get: { model.confirmRemove != nil }, set: { if !$0 { model.confirmRemove = nil } })) {
             Button("Remove", role: .destructive) { if let id = model.confirmRemove { model.remove(id) } }
         } message: {
-            Text("RenChan deletes its working copy. The game you added and your saves stay where they are; saves made with mods and walkthroughs go to the Trash.")
+            Text(removeMessage)
         }
         .confirmationDialog(copyTitle, isPresented: Binding(get: { model.confirmFullCopy != nil }, set: { if !$0 { model.confirmFullCopy = nil } })) {
             Button("Copy and Play") { model.confirmCopyAndPlay() }
@@ -85,6 +85,12 @@ struct ContentView: View {
     private var removeTitle: String {
         String(localized: "Remove “\(model.game(model.confirmRemove)?.title ?? "")” from the library?")
     }
+    private var removeMessage: String {
+        if let game = model.game(model.confirmRemove), !model.lastCopies(game).isEmpty {
+            return String(localized: "RenChan can't find “\(game.sourceURL.lastPathComponent)” any more, so its own copy of the game goes to the Trash, with saves made with mods and walkthroughs. Your other saves stay where they are.")
+        }
+        return String(localized: "RenChan deletes its working copy. The game you added and your saves stay where they are; saves made with mods and walkthroughs go to the Trash.")
+    }
     private var copyTitle: String {
         String(localized: "Copy “\(model.game(model.confirmFullCopy?.id)?.title ?? "")” to play it?")
     }
@@ -95,7 +101,10 @@ struct ContentView: View {
         String(localized: "Update “\(model.game(model.confirmUpdate?.game)?.title ?? "")” to \(model.confirmUpdate?.url.lastPathComponent ?? "")?")
     }
     private var updateMessage: String {
-        let keep = String(localized: "Its playtime, status, rating, labels, notes, cover and save backups stay. RenChan makes a fresh working copy; the old version's files stay where they are.")
+        var keep = String(localized: "Its playtime, status, rating, labels, notes, cover and save backups stay. RenChan makes a fresh working copy; the old version's files stay where they are.")
+        if let game = model.game(model.confirmUpdate?.game), !model.lastCopies(game).isEmpty {
+            keep = String(localized: "Its playtime, status, rating, labels, notes, cover and save backups stay. RenChan can't find the old version's “\(game.sourceURL.lastPathComponent)” any more, so its own copy of it goes to the Trash.")
+        }
         guard let request = model.confirmUpdate, request.isZip else { return keep }
         let unpack = request.size.map { String(localized: "RenChan unpacks the zip into its own folder (\($0.bytesText)).") }
             ?? String(localized: "RenChan unpacks the zip into its own folder.")

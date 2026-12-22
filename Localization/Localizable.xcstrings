@@ -81,6 +81,16 @@
         }
       }
     },
+    "%@ is on the disk “%@”, which isn't connected. Connect it, then play.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est sur le disque « %2$@ », qui n’est pas connecté. Connectez-le, puis jouez."
+          }
+        }
+      }
+    },
     "%@ isn't a mod RenChan can add. Choose a zip, a folder, or .rpy, .rpyc or .rpa files.": {
       "localizations": {
         "fr": {
@@ -1251,6 +1261,16 @@
         }
       }
     },
+    "Choose where %@ is now: its folder or Mac .app.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez où se trouve maintenant %@ : son dossier ou son app Mac (.app)."
+          }
+        }
+      }
+    },
     "Clear Filters": {
       "localizations": {
         "fr": {
@@ -2141,6 +2161,16 @@
         }
       }
     },
+    "Its playtime, status, rating, labels, notes, cover and save backups stay. RenChan can't find the old version's “%@” any more, so its own copy of it goes to the Trash.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son temps de jeu, son statut, sa note, ses étiquettes, ses notes, sa couverture et les copies de ses sauvegardes sont conservés. RenChan ne trouve plus « %@ », l’ancienne version : sa propre copie va donc dans la corbeille."
+          }
+        }
+      }
+    },
     "Its playtime, status, rating, labels, notes, cover and save backups stay. RenChan makes a fresh working copy; the old version's files stay where they are.": {
       "localizations": {
         "fr": {
@@ -2287,6 +2317,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chargement…"
+          }
+        }
+      }
+    },
+    "Locate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localiser"
+          }
+        }
+      }
+    },
+    "Locate…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localiser…"
           }
         }
       }
@@ -3871,6 +3921,26 @@
         }
       }
     },
+    "RenChan can't find the files of %@: they were moved or deleted. Choose Locate… under Files to show where they are now.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RenChan ne trouve pas les fichiers de %@ : ils ont été déplacés ou supprimés. Choisissez Localiser… sous Fichiers pour indiquer où ils sont maintenant."
+          }
+        }
+      }
+    },
+    "RenChan can't find “%@” any more, so its own copy of the game goes to the Trash, with saves made with mods and walkthroughs. Your other saves stay where they are.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RenChan ne trouve plus « %@ » : sa propre copie du jeu va donc dans la corbeille, avec les sauvegardes avec mods et les soluces. Vos autres sauvegardes restent où elles sont."
+          }
+        }
+      }
+    },
     "RenChan changes on/off values, numbers and text only": {
       "localizations": {
         "fr": {
@@ -3921,12 +3991,12 @@
         }
       }
     },
-    "RenChan couldn't move the modded saves of %@ to the Trash, so it kept the game: %@": {
+    "RenChan couldn't move the files of %@ to the Trash, so it kept the game: %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "RenChan n’a pas pu placer les sauvegardes avec mods de %@ dans la corbeille, il a donc gardé le jeu : %@"
+            "value": "RenChan n’a pas pu placer les fichiers de %1$@ dans la corbeille, il a donc gardé le jeu : %2$@"
           }
         }
       }
@@ -4647,6 +4717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher seulement la modification"
+          }
+        }
+      }
+    },
+    "Show RenChan where the game is now; its saves, mods and playtime stay": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquer à RenChan où se trouve maintenant le jeu ; ses sauvegardes, ses mods et son temps de jeu sont conservés"
           }
         }
       }
@@ -5987,6 +6067,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "renpy.org ne propose pas Ren’Py %1$@ au téléchargement (erreur %2$lld)."
+          }
+        }
+      }
+    },
+    "“%@” is on the disk “%@”, which isn't connected.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %1$@ » est sur le disque « %2$@ », qui n’est pas connecté."
+          }
+        }
+      }
+    },
+    "“%@” is on the disk “%@”, which isn't connected. RenChan plays its own copy.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %1$@ » est sur le disque « %2$@ », qui n’est pas connecté. RenChan utilise sa propre copie."
+          }
+        }
+      }
+    },
+    "“%@” was moved or deleted. Locate it to play.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » a été déplacé ou supprimé. Localisez-le pour jouer."
+          }
+        }
+      }
+    },
+    "“%@” was moved or deleted. RenChan plays its own copy.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » a été déplacé ou supprimé. RenChan utilise sa propre copie."
           }
         }
       }

@@ -397,6 +397,7 @@ extension SelfTest {
         await savesChecks(model, first: first)
 
         await newChecks(model, first: first, shelf: shelf)
+        await originalsChecks(model)
 
         // S-033, S-034
         await watchAndImportChecks(model, first: first, shelf: shelf)

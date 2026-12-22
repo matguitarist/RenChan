@@ -64,7 +64,10 @@ extension AppModel {
             throw SaveToolError(String(localized: "Play \(game.title) once first, so RenChan has its Ren'Py \(runtimeVersion(for: game))."))
         }
         let copy = modded ? Store.moddedCopy(game.id) : Store.workingCopy(game.id)
-        try WorkingCopy.prepare(base: game.baseURL, copy: copy, allowFullCopy: false)
+        if !Originals.hasGame(copy) {
+            guard let files = gameFiles(game) else { throw SaveToolError(filesMissingMessage(game)) }
+            try WorkingCopy.prepare(base: files, copy: copy, allowFullCopy: false, leavingOut: leftOut(of: files, for: game))
+        }
         var environment = modded ? try prepareMods(game, copy: copy) : [:]
         // With every mod off, prepareMods says nothing about the saves; the modded saves are still the ones to read and write.
         if modded { environment.merge(ModInstaller.environment(modded: true, saves: Store.moddedSaves(game.id))) { _, new in new } }

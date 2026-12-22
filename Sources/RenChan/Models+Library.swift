@@ -66,6 +66,7 @@ extension AppModel {
         games.append(game)
         saveLibrary()
         selection = game.id
+        refreshOriginals()
         linkIfCameFromDiscover(game.id)
         lookUpNewDetails()
         checkScripts()
@@ -124,26 +125,28 @@ extension AppModel {
     }
 
     /// Deletes RenChan's working copies (and the unpacked zip). The game that was added and its saves stay;
-    /// what only RenChan's folder holds (saves made with mods on, walkthroughs, mod state) goes to the Trash.
+    /// what only RenChan's folder holds (saves made with mods on, walkthroughs, mod state, and the game itself when
+    /// its original is gone) goes to the Trash.
     func remove(_ id: Game.ID) {
         confirmRemove = nil
         guard let game = game(id) else { return }
         if playing.contains(id) || copying[id] != nil { stop(id) }
         let folder = Store.gameFolder(id)
+        let last = lastCopies(game)
         do {
             if let kept = try RemovedGame.keepAside([Store.moddedSaves(id), Store.walkthroughsFolder(id), Store.modState(id),
-                                                     ModAPI.stateFolder(Store.moddedCopy(id))],
+                                                     ModAPI.stateFolder(Store.moddedCopy(id))] + last,
                                                     title: game.title, in: folder) {
                 try Store.trash(kept)
-                log.post(.info, "Moved the modded saves, walkthroughs and mod state of \(game.title) to the Trash", source: "Library")
+                log.post(.info, "Moved the modded saves, walkthroughs and mod state of \(game.title) to the Trash\(last.isEmpty ? "" : ", with the last copy of the game")", source: "Library")
             }
         } catch {
             // Nothing is deleted when the person's files couldn't be put somewhere safe.
-            log.post(.error, "Couldn't move the modded saves of \(game.title) to the Trash: \(error.localizedDescription)", source: "Library")
-            notice = String(localized: "RenChan couldn't move the modded saves of \(game.title) to the Trash, so it kept the game: \(error.localizedDescription)")
+            log.post(.error, "Couldn't move the files of \(game.title) to the Trash: \(error.localizedDescription)", source: "Library")
+            notice = String(localized: "RenChan couldn't move the files of \(game.title) to the Trash, so it kept the game: \(error.localizedDescription)")
             return
         }
-        try? FileManager.default.removeItem(at: folder)
+        discard(folder)
         games.removeAll { $0.id == id }
         if selection == id { selection = shownGames.first?.id }
         saveLibrary()
@@ -152,7 +155,14 @@ extension AppModel {
 
     func showInFinder(_ id: Game.ID) {
         guard let game = game(id) else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([game.sourceURL])
+        // A zip is often deleted once added: what RenChan unpacked is shown then.
+        if FileManager.default.fileExists(atPath: game.sourcePath) {
+            NSWorkspace.shared.activateFileViewerSelecting([game.sourceURL])
+        } else if let files = gameFiles(game) {
+            NSWorkspace.shared.activateFileViewerSelecting([files])
+        } else {
+            notice = filesMissingMessage(game)
+        }
     }
 
     // MARK: Saves (S-007)
