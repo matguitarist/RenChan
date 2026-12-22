@@ -58,6 +58,11 @@ struct RenChanApp: App {
                 Button("Play") { if let id = menu.selection { model.play(id) } }
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(menu.selection == nil || menu.selectionPlaying)
+                Button(menu.last.map { String(localized: "Continue “\($0.title)”") } ?? String(localized: "Continue Last Game")) {
+                    if let last = menu.last { model.continuePlaying(last.id) }
+                }
+                .keyboardShortcut(.return, modifiers: [.command, .shift])
+                .disabled(menu.last == nil)
                 Button("Stop") { if let id = menu.selection { model.stop(id) } }
                     .keyboardShortcut(".")
                     .disabled(!menu.selectionPlaying)
@@ -169,6 +174,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainActor.assumeIsolated {
             if let model = AppModel.current { model.open(urls) } else { OpenQueue.pending += urls }
         }
+    }
+
+    /// The Dock menu: the games played last (S-050). A game that plays now is left out.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        guard let model = AppModel.current else { return nil }
+        let menu = NSMenu()
+        for game in model.recentGames where !model.playing.contains(game.id) {
+            let item = NSMenuItem(title: game.title, action: #selector(playFromDock(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = game.id
+            menu.addItem(item)
+        }
+        if !menu.items.isEmpty { menu.insertItem(.sectionHeader(title: String(localized: "Continue Playing")), at: 0) }
+        return menu
+    }
+
+    @objc func playFromDock(_ item: NSMenuItem) {
+        guard let id = item.representedObject as? UUID else { return }
+        NSApp.activate()
+        AppModel.current?.continuePlaying(id)
     }
 
     /// Back from the Finder, where a game may have been moved, or a disk connected (S-049).

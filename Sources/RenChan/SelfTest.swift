@@ -112,8 +112,21 @@ extension SelfTest {
         model.search = "lett"
         check("search narrows the library", model.shownGames.map(\.title) == ["Old Letters"])
         model.search = ""
+        // The sort lives in the app's defaults, which are the person's own: put back once these checks are done.
+        let ownSort = ["library.sort", "library.sortAscending"].map { ($0, UserDefaults.standard.object(forKey: $0)) }
         model.sort = .title
+        model.sortAscending = true
         check("sort by title", model.shownGames.map(\.title) == ["Old Letters", "The Question", "Zipped"])
+
+        // S-051 Sort by clicking a column; S-050 needs a game played, so it is checked after the first run
+        model.tableOrder = [LibraryComparator(.title, ascending: false)]
+        check("S-051 a click on Title turns the order around", model.shownGames.map(\.title) == ["Zipped", "The Question", "Old Letters"] && !model.sortAscending)
+        model.sort = .added
+        check("S-051 another sort starts from the newest", !model.sortAscending && model.shownGames.first?.title == "Zipped")
+        model.sort = .title
+        check("S-051 back to Title starts from A", model.sortAscending && model.shownGames.first?.title == "Old Letters")
+        for (key, value) in ownSort { UserDefaults.standard.set(value, forKey: key) }
+        check("S-050 with nothing played yet, there is nothing to continue", model.recentGames.isEmpty && MenuState.shared.last == nil)
 
         // S-011 Labels, rating and notes
         if let first = added, let other = fromApp {
@@ -142,6 +155,9 @@ extension SelfTest {
         check("the game ran from its working copy", FileManager.default.fileExists(atPath: copy.appending(path: "game/script.rpyc").path))
         check("the original is unchanged", digest(question) == before && !FileManager.default.fileExists(atPath: question.appending(path: "game/script.rpyc").path))
         check("the run was recorded", model.game(first.id)?.lastPlayed != nil && model.launchError == nil)
+        check("S-050 Continue and the Dock menu offer the game played last",
+              MenuState.shared.last?.id == first.id && model.recentGames.map(\.id) == [first.id]
+              && (NSApp.delegate?.applicationDockMenu?(NSApp)?.items.map(\.title) ?? []).contains("The Question"))
         check("S-011 playing a game moves it to Playing", model.game(first.id)?.status == .playing)
         check("S-009 playtime counts the run and the session file is gone",
               (model.game(first.id)?.playtime ?? 0) > 0 && !FileManager.default.fileExists(atPath: Store.sessionFile(first.id).path))

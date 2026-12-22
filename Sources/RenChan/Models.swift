@@ -22,13 +22,30 @@ final class AppModel {
 
     // MARK: Library
 
-    var games: [Game] = []
+    var games: [Game] = [] { didSet { syncRecent() } }
     var runtimes: [Runtime] = []
     var selection: Game.ID? { didSet { syncMenu() } }
     var search = ""
     var filter = LibraryFilter()
     var sort: LibrarySort = LibrarySort(rawValue: UserDefaults.standard.string(forKey: "library.sort") ?? "") ?? .title {
-        didSet { UserDefaults.standard.set(sort.rawValue, forKey: "library.sort") }
+        didSet {
+            UserDefaults.standard.set(sort.rawValue, forKey: "library.sort")
+            if sort != oldValue { sortAscending = sort.startsAscending }
+        }
+    }
+    /// Which way the sort goes (S-051). Picking another sort starts it in its usual order.
+    var sortAscending = UserDefaults.standard.object(forKey: "library.sortAscending") as? Bool
+        ?? (LibrarySort(rawValue: UserDefaults.standard.string(forKey: "library.sort") ?? "") ?? .title).startsAscending {
+        didSet { UserDefaults.standard.set(sortAscending, forKey: "library.sortAscending") }
+    }
+    /// The list's header clicks, as the table gives them.
+    var tableOrder: [LibraryComparator] {
+        get { [LibraryComparator(sort, ascending: sortAscending)] }
+        set {
+            guard let first = newValue.first else { return }
+            sort = first.sort
+            sortAscending = first.order == .forward
+        }
     }
     var layout: LibraryLayout = LibraryLayout(rawValue: UserDefaults.standard.string(forKey: "library.layout") ?? "") ?? .grid {
         didSet { UserDefaults.standard.set(layout.rawValue, forKey: "library.layout") }
@@ -171,12 +188,7 @@ final class AppModel {
     var shownGames: [Game] {
         let query = search.trimmingCharacters(in: .whitespaces)
         let found = games.filter { (query.isEmpty || $0.title.localizedStandardContains(query) || $0.developer?.localizedStandardContains(query) == true) && filter.matches($0) }
-        switch sort {
-        case .title: return found.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-        case .added: return found.sorted { $0.added > $1.added }
-        case .lastPlayed: return found.sorted { ($0.lastPlayed ?? .distantPast) > ($1.lastPlayed ?? .distantPast) }
-        case .playtime: return found.sorted { $0.playtime > $1.playtime }
-        }
+        return sort.sorted(found, ascending: sortAscending)
     }
 
     /// library.json, in the test store during a test run.
@@ -256,6 +268,22 @@ final class AppModel {
         return value
     }
 
+    /// The games Continue and the Dock menu offer (S-050).
+    var recentGames: [Game] { RecentGames.list(games) }
+
+    /// Continue: plays a game from the menu bar or the Dock, and shows it in the library.
+    func continuePlaying(_ id: Game.ID) {
+        guard game(id) != nil else { return }
+        sidebar = .library
+        selection = id
+        play(id)
+    }
+
+    private func syncRecent() {
+        let last = RecentGames.list(games, limit: 1).first.map { MenuState.LastGame(id: $0.id, title: $0.title) }
+        if MenuState.shared.last != last { MenuState.shared.last = last }
+    }
+
     private func syncMenu() {
         MenuState.shared.selection = selection
         // Copying counts as playing: Play waits, and Stop (Command-Period) cancels the copy.
@@ -263,16 +291,32 @@ final class AppModel {
     }
 }
 
-enum LibrarySort: String, CaseIterable, Identifiable {
-    case title, added, lastPlayed, playtime
-    var id: String { rawValue }
+extension LibrarySort {
     var title: String {
         switch self {
         case .title: String(localized: "Title")
         case .added: String(localized: "Date Added")
         case .lastPlayed: String(localized: "Last Played")
         case .playtime: String(localized: "Playtime")
+        case .rating: String(localized: "Rating")
         }
+    }
+}
+
+/// A click on a column's header in the list (S-051): the table's sort and the Sort menu are one setting.
+struct LibraryComparator: SortComparator, Hashable {
+    var sort: LibrarySort
+    var order: SortOrder
+
+    init(_ sort: LibrarySort, ascending: Bool? = nil) {
+        self.sort = sort
+        order = ascending ?? sort.startsAscending ? .forward : .reverse
+    }
+
+    func compare(_ a: Game, _ b: Game) -> ComparisonResult {
+        let result = sort.compare(a, b)
+        guard order == .reverse else { return result }
+        return result == .orderedAscending ? .orderedDescending : result == .orderedDescending ? .orderedAscending : .orderedSame
     }
 }
 
@@ -329,6 +373,9 @@ final class MenuState: ObservableObject {
     static let shared = MenuState()
     @Published var selection: UUID?
     @Published var selectionPlaying = false
+    /// The game played last, for Continue (S-050).
+    struct LastGame: Equatable { var id: UUID; var title: String }
+    @Published var last: LastGame?
 }
 
 /// The sidebar's pages. Snapshot mode walks through every case.

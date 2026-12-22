@@ -86,6 +86,11 @@ struct LibraryToolbar: ToolbarContent {
                     ForEach(LibrarySort.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
+                Picker("Order", selection: $model.sortAscending) {
+                    Text("Ascending").tag(true)
+                    Text("Descending").tag(false)
+                }
+                .pickerStyle(.inline)
             }
             .help("Sort the library")
         }
@@ -197,8 +202,8 @@ struct LibraryList: View {
 
     var body: some View {
         @Bindable var model = model
-        Table(model.shownGames, selection: $model.selection) {
-            TableColumn("Title") { game in
+        Table(model.shownGames, selection: $model.selection, sortOrder: $model.tableOrder) {
+            TableColumn("Title", sortUsing: LibraryComparator(.title)) { game in
                 HStack(spacing: Space.sm) {
                     Text(game.title)
                     if model.playing.contains(game.id) {
@@ -209,7 +214,7 @@ struct LibraryList: View {
             .width(min: 160, ideal: 260)
             TableColumn("Status") { game in Text(game.status.title) }
                 .width(min: 80, ideal: 100)
-            TableColumn("Rating") { game in
+            TableColumn("Rating", sortUsing: LibraryComparator(.rating)) { game in
                 Text(verbatim: game.stars).foregroundStyle(Palette.accentText)
                     .accessibilityLabel(game.rating.map { String(localized: "\($0) stars") } ?? String(localized: "Not rated"))
             }
@@ -218,11 +223,11 @@ struct LibraryList: View {
                 .width(min: 70, ideal: 90)
             TableColumn("Python") { game in Text(game.pythonLine?.title ?? String(localized: "Unknown")) }
                 .width(min: 70, ideal: 90)
-            TableColumn("Date Added") { game in Text(game.added, format: .dateTime.day().month().year()) }
+            TableColumn("Date Added", sortUsing: LibraryComparator(.added)) { game in Text(game.added, format: .dateTime.day().month().year()) }
                 .width(min: 90, ideal: 110)
-            TableColumn("Last Played") { game in Text(game.lastPlayedText) }
+            TableColumn("Last Played", sortUsing: LibraryComparator(.lastPlayed)) { game in Text(game.lastPlayedText) }
                 .width(min: 90, ideal: 120)
-            TableColumn("Playtime") { game in Text(game.playtimeText) }
+            TableColumn("Playtime", sortUsing: LibraryComparator(.playtime)) { game in Text(game.playtimeText) }
                 .width(min: 80, ideal: 100)
         }
         .contextMenu(forSelectionType: Game.ID.self) { ids in

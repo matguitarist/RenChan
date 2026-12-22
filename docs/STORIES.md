@@ -646,6 +646,31 @@ Acceptance:
 - Snapshots: game-missing, light and dark, English and French.
 Status: done
 
+### S-050 Continue where I left off
+As the user, I go back to the game I played last without looking for it: from the Game menu, or from RenChan's Dock icon.
+Depends: S-009
+UX:
+- Game › Continue “Eternum” (⇧⌘Return) plays the last game played and selects it in the library; "Continue Last Game", dimmed, before any game was played.
+- Right-click the Dock icon › Continue Playing: the five games played last, without those playing now.
+- Words: "Continue “%@”" / « Reprendre « %@ » », "Continue Playing" / « Reprendre ».
+Acceptance:
+- [unit] Recent games are newest first, never one not played.
+- [self] Nothing is offered before a first play; after one, the menu and the Dock menu offer that game.
+Status: done
+
+### S-051 Sort the list by its columns
+As the user, I click a column's header in the list to sort by it, and click again to turn the order around.
+Screens: library-list
+Depends: S-006
+UX:
+- Title, Rating, Date Added, Last Played and Playtime sort. Titles start from A, the others from the newest or highest. The Sort menu has the same sorts plus Ascending and Descending, so the grid gets them too.
+- Games that tie (never played, not rated) stay in title order. The sort and its direction survive a relaunch.
+Acceptance:
+- [unit] Each way, with ties by title.
+- [self] A header click turns the order around; another sort starts in its usual order.
+- Snapshots: library-list, light and dark, English and French.
+Status: done
+
 ## Later
 - Download Windows-only Steam games with SteamCMD.
 - `renchan` CLI and MCP server.

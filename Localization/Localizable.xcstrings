@@ -831,6 +831,16 @@
         }
       }
     },
+    "Ascending": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Croissant"
+          }
+        }
+      }
+    },
     "Auto %@": {
       "localizations": {
         "fr": {
@@ -1321,6 +1331,36 @@
         }
       }
     },
+    "Continue Last Game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre le dernier jeu"
+          }
+        }
+      }
+    },
+    "Continue Playing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre"
+          }
+        }
+      }
+    },
+    "Continue “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre « %@ »"
+          }
+        }
+      }
+    },
     "Copies of %@'s saves, kept by RenChan. A restore backs up the current saves first.": {
       "localizations": {
         "fr": {
@@ -1427,6 +1467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Date d’ajout"
+          }
+        }
+      }
+    },
+    "Descending": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décroissant"
           }
         }
       }
@@ -3177,6 +3227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ou collez un lien vers sa page itch.io, Steam ou F95zone"
+          }
+        }
+      }
+    },
+    "Order": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordre"
           }
         }
       }
