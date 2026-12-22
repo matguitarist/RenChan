@@ -8,6 +8,14 @@ Fix: `Originals.lastCopies` names the folder that holds the last copy (the unpac
 Test: `theLastCopyOfAGameIsFound`; self-test "S-049 removing a game whose original is gone moves RenChan's copy to the Trash" and "S-049 an update moves the last copy of the old version to the Trash".
 Rule: a copy is only disposable while the thing it was made from exists; check the original at the moment of deleting, not when the copy was made.
 
+## 2026-12-21 Persistent data was changed even when its backup failed
+
+Symptom: Unlock All, Mark All Seen, Add All and persistent changes say "RenChan backs up the saves first", but when that backup failed (a full disk, a folder that can't be written), the change went ahead with no way back and no message.
+Cause: three copies of "back up before editing"; the one these actions used ignored the error with `try?`. The backup before the first modded launch was also marked as done when it failed.
+Fix: one `backUpBeforeEditing` that throws, used by every action that writes to saves; the backup before mods is tried again at the next launch when it fails.
+Test: self-test "S-040 persistent data isn't changed when its backup fails".
+Rule: a safety step that a sentence on screen promises must stop the action when it fails; never `try?` it.
+
 ## 2026-12-21 Removing or updating a big game froze RenChan
 
 Symptom: the window stopped answering for a moment after Remove from Library or Update on a game with many files (Cosy Cafe has 44,000 in RenChan's folder; deleting that many takes about 2 seconds).

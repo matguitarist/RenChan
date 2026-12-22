@@ -30,6 +30,14 @@ extension AppModel {
         }
     }
 
+    /// Before RenChan writes to a game's saves or persistent data. A backup that fails stops the change:
+    /// every one of these actions promises there is a way back. Nothing to back up yet is fine.
+    func backUpBeforeEditing(_ game: Game, modded: Bool) throws {
+        guard let folder = savesFolder(game, modded: modded), FileManager.default.fileExists(atPath: folder.path) else { return }
+        try SaveBackups.backUp(saves: folder, into: Store.backupsFolder(game.id), reason: .beforeEdit, modded: modded)
+        backupRevision += 1
+    }
+
     /// Restores after backing up the current saves. Refused while the game plays: Ren'Py would write over it.
     func restore(_ backup: SaveBackup, for id: Game.ID) {
         confirmRestore = nil

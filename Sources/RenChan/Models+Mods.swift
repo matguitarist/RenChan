@@ -130,11 +130,16 @@ extension AppModel {
         // S-023: the renchan module mods call.
         try ModAPI.install(copy: copy, state: Store.modState(game.id))
         if !game.backedUpBeforeMods {
-            if let saves = saveFolder(game), FileManager.default.fileExists(atPath: saves.path) {
-                _ = try? SaveBackups.backUp(saves: saves, into: Store.backupsFolder(game.id), reason: .beforeMods)
-                backupRevision += 1
+            do {
+                if let saves = saveFolder(game), FileManager.default.fileExists(atPath: saves.path) {
+                    try SaveBackups.backUp(saves: saves, into: Store.backupsFolder(game.id), reason: .beforeMods)
+                    backupRevision += 1
+                }
+                update(game.id) { $0.backedUpBeforeMods = true }
+            } catch {
+                // Modded play keeps its own saves, so it goes on; the backup is tried again at the next launch.
+                log.post(.warning, "Couldn't back up the saves of \(game.title) before mods: \(error.localizedDescription)", source: "Saves")
             }
-            update(game.id) { $0.backedUpBeforeMods = true }
         }
         for conflict in modConflicts(game) {
             log.post(.warning, "\(game.title): \(conflict.message)", source: "Mods")

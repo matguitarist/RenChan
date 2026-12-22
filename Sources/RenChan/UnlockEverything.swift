@@ -13,10 +13,7 @@ struct UnlockEverythingResult {
 /// Unlock Everything (S-046): one backup, then the game's unlock values, its unlock lists, every scene and every image.
 extension AppModel {
     func unlockEverything(_ changes: [String: Any], of game: Game, modded: Bool) async throws -> UnlockEverythingResult {
-        if let folder = savesFolder(game, modded: modded), FileManager.default.fileExists(atPath: folder.path) {
-            _ = try SaveBackups.backUp(saves: folder, into: Store.backupsFolder(game.id), reason: .beforeEdit, modded: modded)
-            backupRevision += 1
-        }
+        try backUpBeforeEditing(game, modded: modded)
         let changesFile = Self.changesFile(game)
         defer { try? FileManager.default.removeItem(at: changesFile) }
         try SaveTool.writeChanges(changes, to: changesFile)

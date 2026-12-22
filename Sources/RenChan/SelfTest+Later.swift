@@ -326,6 +326,14 @@ extension SelfTest {
                   all?.images == 40 && all?.scenes == 90 && all?.names == 5 && all?.values == 1)
             check("S-046 the question names what will be unlocked",
                   ["42", "90", "5"].allSatisfy(UnlockEverythingRow.summary(images: 42, scenes: 90, names: 5, values: 0).contains)                  && UnlockEverythingRow.summary(images: 0, scenes: 0, names: 0, values: 0).isEmpty)
+            // A backup that can't be made stops the change.
+            let backupsFolder = Store.backupsFolder(first.id)
+            try? FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: backupsFolder.path)
+            var refused = false
+            do { _ = try await model.writePersistent(["true_ending": false], of: game, modded: false) } catch { refused = true }
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: backupsFolder.path)
+            let unsent = (try? String(contentsOf: Store.workingCopy(first.id).appending(path: "renchan_last_changes.json"), encoding: .utf8)) ?? ""
+            check("S-040 persistent data isn't changed when its backup fails", refused && unsent == sentAll, unsent)
             _ = try? await model.writePersistent(["true_ending": true], of: game, modded: false)
             let sent = (try? String(contentsOf: Store.workingCopy(first.id).appending(path: "renchan_last_changes.json"), encoding: .utf8)) ?? ""
             check("S-040 a persistent change is sent to Ren'Py", sent == #"{"true_ending":true}"#, sent)

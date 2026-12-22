@@ -100,10 +100,7 @@ extension AppModel {
 
     /// The same changes in several saves, after one backup: "Save to All Saves". Returns what changed and in how many saves.
     func writeVariables(_ changes: [String: Any], in saves: [SaveFile], of game: Game, modded: Bool) async throws -> (changed: [String], saves: Int) {
-        if let folder = savesFolder(game, modded: modded) {
-            _ = try SaveBackups.backUp(saves: folder, into: Store.backupsFolder(game.id), reason: .beforeEdit, modded: modded)
-            backupRevision += 1
-        }
+        try backUpBeforeEditing(game, modded: modded)
         let changesFile = Self.changesFile(game)
         defer { try? FileManager.default.removeItem(at: changesFile) }
         try SaveTool.writeChanges(changes, to: changesFile)
@@ -137,7 +134,7 @@ extension AppModel {
     /// Adds every name the game's own code unlocks (scenes, galleries, characters) to its unlock lists.
     /// Returns how many names were added.
     func fillUnlockLists(of game: Game, modded: Bool) async throws -> Int {
-        backUpBeforeEditing(game, modded: modded)
+        try backUpBeforeEditing(game, modded: modded)
         let report = try await runSaveTool(game, modded: modded) { SaveTool.fillListsArguments(output: $0) }
         log.post(.info, "Added \(report.unlocked ?? 0) names to \(game.title)'s unlock lists", source: "Saves")
         return report.unlocked ?? 0
@@ -145,14 +142,14 @@ extension AppModel {
 
     /// Marks every scene (label) as seen, which unlocks Ren'Py replays. Returns how many were new.
     func unlockReplays(of game: Game, modded: Bool) async throws -> Int {
-        backUpBeforeEditing(game, modded: modded)
+        try backUpBeforeEditing(game, modded: modded)
         let report = try await runSaveTool(game, modded: modded) { SaveTool.unlockReplaysArguments(output: $0) }
         log.post(.info, "Marked \(report.unlocked ?? 0) scenes of \(game.title) as seen", source: "Saves")
         return report.unlocked ?? 0
     }
 
     func writePersistent(_ changes: [String: Any], of game: Game, modded: Bool) async throws -> [String] {
-        backUpBeforeEditing(game, modded: modded)
+        try backUpBeforeEditing(game, modded: modded)
         let changesFile = Self.changesFile(game)
         defer { try? FileManager.default.removeItem(at: changesFile) }
         try SaveTool.writeChanges(changes, to: changesFile)
@@ -163,16 +160,10 @@ extension AppModel {
 
     /// Marks every image the game defines as seen, which unlocks them in Ren'Py's gallery. Returns how many were new.
     func unlockImages(of game: Game, modded: Bool) async throws -> Int {
-        backUpBeforeEditing(game, modded: modded)
+        try backUpBeforeEditing(game, modded: modded)
         let report = try await runSaveTool(game, modded: modded) { SaveTool.unlockImagesArguments(output: $0) }
         log.post(.info, "Marked \(report.unlocked ?? 0) images of \(game.title) as seen", source: "Saves")
         return report.unlocked ?? 0
-    }
-
-    private func backUpBeforeEditing(_ game: Game, modded: Bool) {
-        guard let folder = savesFolder(game, modded: modded), FileManager.default.fileExists(atPath: folder.path) else { return }
-        _ = try? SaveBackups.backUp(saves: folder, into: Store.backupsFolder(game.id), reason: .beforeEdit, modded: modded)
-        backupRevision += 1
     }
 }
 
