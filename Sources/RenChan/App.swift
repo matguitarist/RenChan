@@ -20,6 +20,10 @@ struct RenChanApp: App {
     @State private var model = AppModel(log: Store.log)
     @ObservedObject private var menu = MenuState.shared
 
+    init() {
+        ThemeStore.configure(brand: Theme(id: "brand", name: "Sakura", shades: .init(light: 0xF6A9C2, base: 0xE8749A, deep: 0xB8436B)))
+    }
+
     var body: some Scene {
         Window("RenChan", id: "main") {
             ContentView()
